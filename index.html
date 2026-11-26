@@ -1,0 +1,1329 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Deuda pública peruana, 2000-2025 | Joseph Alexander Chinte Ponce</title>
+  <meta name="description" content="Estructura y sostenibilidad de la deuda pública peruana: composición por moneda, plazo y costo, 2000-2025. Resultados animados, productos, desarrollo, código y archivos del trabajo de Finanzas I.">
+  <meta name="theme-color" content="#000000">
+  <meta name="robots" content="noindex, nofollow">
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@500;600;700;800&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            panel: '#161617', raise: '#1d1d1f', line: '#333336',
+            fg: '#f5f5f7', dim: '#a1a1a6',
+            soles: '#4C93E8', ext: '#F07A47', eur: '#30C48D', otr: '#E3B341',
+          },
+          fontFamily: {
+            display: ['"Inter Tight"', '-apple-system', 'BlinkMacSystemFont', '"SF Pro Display"', 'system-ui', 'sans-serif'],
+            sans: ['Inter', '-apple-system', 'BlinkMacSystemFont', '"SF Pro Text"', 'system-ui', 'sans-serif'],
+            mono: ['"JetBrains Mono"', 'ui-monospace', 'Consolas', 'monospace'],
+          },
+          maxWidth: { page: '1120px' },
+        }
+      }
+    }
+  </script>
+
+  <style>
+    :root { color-scheme: dark; }
+    html { scroll-behavior: smooth; -webkit-text-size-adjust: 100%; }
+    html, body { overflow-x: hidden; }
+    @supports (overflow: clip) { html, body { overflow-x: clip; } }
+    body { background: #000; color: #f5f5f7; font-family: Inter, -apple-system, BlinkMacSystemFont, system-ui, sans-serif; }
+    .tnum { font-variant-numeric: tabular-nums; }
+    .balance { text-wrap: balance; }
+    :focus-visible { outline: 3px solid #4C93E8; outline-offset: 3px; border-radius: 10px; }
+    .skip { position: absolute; left: -9999px; }
+    .skip:focus { left: 16px; top: 12px; z-index: 100; background: #f5f5f7; color: #000; padding: 10px 16px; border-radius: 999px; }
+    .glass { background: rgba(22,22,23,.72); backdrop-filter: saturate(180%) blur(20px); -webkit-backdrop-filter: saturate(180%) blur(20px); }
+
+    /* letras metálicas, como el "PRO" de la referencia */
+    .metal {
+      background: linear-gradient(175deg, #ffffff 0%, #e4e5ea 28%, #8d8f98 52%, #f1f1f4 70%, #9a9ca5 100%);
+      -webkit-background-clip: text; background-clip: text; color: transparent;
+    }
+    /* reflejo de luz que recorre las letras, lento */
+    .sweep { background-size: 100% 100%, 100% 100%; position: relative; }
+    .sweep {
+      background-image: linear-gradient(105deg, transparent 35%, rgba(255,255,255,.95) 48%, transparent 61%),
+                        linear-gradient(175deg, #ffffff 0%, #e4e5ea 28%, #8d8f98 52%, #f1f1f4 70%, #9a9ca5 100%);
+      background-size: 250% 100%, 100% 100%; background-repeat: no-repeat;
+      animation: sweep 7s ease-in-out infinite;
+    }
+    @keyframes sweep { 0% { background-position: 130% 0, 0 0 } 55%, 100% { background-position: -30% 0, 0 0 } }
+    @media (prefers-reduced-motion: reduce) { .sweep { animation: none; } }
+    .metal-soft { background: linear-gradient(180deg, #fff 0%, #d9d9de 45%, #8e8e96 100%); -webkit-background-clip: text; background-clip: text; color: transparent; }
+
+    /* círculos de navegación */
+    .orb-ring { position: relative; display: grid; place-items: center; border-radius: 999px; padding: 3px; isolation: isolate; }
+    .orb-ring::before {
+      content: ""; position: absolute; inset: 0; border-radius: inherit; z-index: -1;
+      background: conic-gradient(from var(--a, 0deg), #4C93E8, #F07A47, #30C48D, #E3B341, #4C93E8);
+      animation: orbit 9s linear infinite; opacity: .55; transition: opacity .3s;
+    }
+    .orb:hover .orb-ring::before, .orb:focus-visible .orb-ring::before { opacity: 1; }
+    .orb-inner { border-radius: 999px; overflow: hidden; background: #111; display: grid; place-items: center; width: 100%; height: 100%; }
+    @property --a { syntax: '<angle>'; inherits: false; initial-value: 0deg; }
+    @keyframes orbit { to { --a: 360deg; } }
+
+    /* gráficos */
+    .chart { position: relative; }
+    .chart svg { display: block; width: 100%; height: auto; overflow: visible; touch-action: pan-y; }
+    .chart .read { position: absolute; left: 0; top: 0; pointer-events: none; min-width: 9.5rem;
+      background: rgba(10,10,11,.82); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);
+      border: 1px solid rgba(255,255,255,.1); border-radius: 14px; padding: 10px 12px; font-size: 13px; line-height: 1.45;
+      transform: translate(-50%, 0); transition: opacity .2s; }
+    .pulse { animation: pulse 2.2s ease-out infinite; transform-box: fill-box; transform-origin: center; }
+    @keyframes pulse { 0% { transform: scale(1); opacity: .7 } 100% { transform: scale(3.2); opacity: 0 } }
+
+    /* ventanas de código */
+    .win { background: #0b0b0c; border: 1px solid rgba(255,255,255,.09); border-radius: 18px; overflow: hidden; }
+    .win-bar span { width: 11px; height: 11px; border-radius: 999px; display: inline-block; }
+    .caret::after { content: "▍"; color: #4C93E8; animation: blink 1s steps(1) infinite; margin-left: 1px; }
+    @keyframes blink { 50% { opacity: 0 } }
+
+    details > summary { list-style: none; cursor: pointer; }
+    details > summary::-webkit-details-marker { display: none; }
+    details[open] > summary .chev { transform: rotate(90deg); }
+    .chev { transition: transform .25s cubic-bezier(.2,.8,.2,1); }
+    .flash { animation: flash 1.6s ease-out; }
+    @keyframes flash { 0%, 30% { background: rgba(76,147,232,.25) } 100% { background: transparent } }
+
+    /* ============ LECTOR INTEGRADO ============ */
+    #reader[hidden] { display: none; }
+    .rd-btn { display: inline-flex; align-items: center; justify-content: center; min-width: 40px; height: 40px; border-radius: 999px; padding: 0 12px; color: #f5f5f7; background: rgba(255,255,255,.08); font-size: 14px; font-weight: 500; transition: background .2s; }
+    .rd-btn:hover { background: rgba(255,255,255,.16); }
+    .rd-btn:disabled { opacity: .35; pointer-events: none; }
+    .rd-page { margin: 0 auto 18px; background: #fff; border-radius: 6px; box-shadow: 0 30px 60px -20px rgba(0,0,0,.8), 0 0 0 1px rgba(255,255,255,.06); position: relative; overflow: hidden; }
+    .rd-page canvas { display: block; width: 100%; height: 100%; }
+    .rd-page .pn { position: absolute; right: 10px; bottom: 8px; font-size: 11px; color: #8e8e93; }
+    .rd-code { counter-reset: ln; }
+    .rd-code > div { counter-increment: ln; padding-left: 4.2em; position: relative; white-space: pre-wrap; overflow-wrap: anywhere; min-height: 1.7em; }
+    .rd-code > div::before { content: counter(ln); position: absolute; left: 0; width: 3em; text-align: right; color: #48484a; }
+    .rd-md h1 { font: 600 30px/1.2 "Inter Tight", sans-serif; color: #f5f5f7; margin: 0 0 16px; }
+    .rd-md h2 { font: 600 22px/1.25 "Inter Tight", sans-serif; color: #f5f5f7; margin: 28px 0 10px; }
+    .rd-md h3 { font: 600 18px/1.3 "Inter Tight", sans-serif; color: #f5f5f7; margin: 22px 0 8px; }
+    .rd-md p, .rd-md li { color: #c7c7cc; font-size: 16px; line-height: 1.7; }
+    .rd-md p { margin: 8px 0; }
+    .rd-md ul { list-style: disc; padding-left: 1.4em; margin: 8px 0; }
+    .rd-md code { font-family: "JetBrains Mono", monospace; font-size: 13px; background: rgba(255,255,255,.08); padding: 1px 6px; border-radius: 6px; color: #f5f5f7; }
+    .rd-md pre { background: #0b0b0c; border: 1px solid rgba(255,255,255,.08); border-radius: 12px; padding: 14px; overflow-x: auto; margin: 12px 0; }
+    .rd-md pre code { background: none; padding: 0; }
+    .rd-md strong { color: #f5f5f7; }
+    .rd-md a { color: #4C93E8; overflow-wrap: anywhere; }
+    .rd-table th { position: sticky; top: 0; background: #1d1d1f; color: #f5f5f7; font-weight: 600; }
+    .rd-table th, .rd-table td { padding: 8px 12px; border-bottom: 1px solid rgba(255,255,255,.07); white-space: nowrap; text-align: left; }
+    .rd-table td { color: #c7c7cc; font-variant-numeric: tabular-nums; }
+    .rd-side a[aria-current="true"] { background: rgba(76,147,232,.18); box-shadow: inset 0 0 0 1px rgba(76,147,232,.5); }
+    .tok-c { color: #6e6e73 } .tok-s { color: #30C48D } .tok-k { color: #4C93E8 } .tok-n { color: #E3B341 }
+    dialog::backdrop { background: rgba(0,0,0,.82); backdrop-filter: blur(6px); }
+
+    @media (prefers-reduced-motion: reduce) {
+      html { scroll-behavior: auto; }
+      .orb-ring::before, .pulse, .caret::after { animation: none; }
+      .chev { transition: none; }
+    }
+  </style>
+</head>
+
+<body class="antialiased">
+  <a href="#contenido" class="skip">Saltar al contenido</a>
+
+  <header class="glass fixed inset-x-0 top-0 z-40 border-b border-white/10">
+    <nav class="mx-auto flex h-12 max-w-page items-center justify-between gap-4 px-4 sm:px-6" aria-label="Principal">
+      <a href="#inicio" class="font-display text-[15px] font-semibold tracking-tight text-fg">Deuda pública del Perú</a>
+      <div class="flex items-center gap-1 sm:gap-2">
+        <ul class="hidden items-center text-[13px] text-dim lg:flex">
+          <li><a class="rounded-full px-3 py-2 hover:text-fg" href="#hallazgos">Hallazgos</a></li>
+          <li><a class="rounded-full px-3 py-2 hover:text-fg" href="#productos">Productos</a></li>
+          <li><a class="rounded-full px-3 py-2 hover:text-fg" href="#desarrollo">Desarrollo</a></li>
+          <li><a class="rounded-full px-3 py-2 hover:text-fg" href="#codigo">Código</a></li>
+          <li><a class="rounded-full px-3 py-2 hover:text-fg" href="#profesor">Profesor</a></li>
+        </ul>
+        <a id="nav-articulo" href="#" target="_blank" rel="noopener" class="rounded-full bg-[#0071e3] px-3.5 py-1.5 text-[13px] font-medium text-white transition hover:bg-[#0077ed]">Leer artículo</a>
+      </div>
+    </nav>
+  </header>
+
+  <main id="contenido">
+
+    <!-- ============ HERO: letras metálicas + moneda 3D ============ -->
+    <section id="inicio" class="relative overflow-hidden pt-12">
+      <div class="relative flex h-[44svh] min-h-[300px] items-center justify-center sm:h-[66svh]">
+        <div class="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_45%_40%_at_50%_52%,rgba(76,147,232,.18),transparent_70%)]" aria-hidden="true"></div>
+        <div id="big-word-wrap"><p id="big-word" class="metal sweep pointer-events-none select-none font-display font-extrabold leading-none tracking-[-0.06em] text-[25vw] lg:text-[300px]" aria-hidden="true">DEUDA</p></div>
+      </div>
+      <div class="relative mx-auto max-w-page px-4 pb-24 text-center sm:px-6 sm:pb-32">
+        <p class="hero-in text-[15px] font-medium text-dim sm:text-[17px]">Finanzas I, Unidad II. Universidad Nacional del Centro del Perú</p>
+        <h1 class="hero-in balance mx-auto mt-3 max-w-[22ch] font-display text-[36px] font-semibold leading-[1.05] tracking-[-0.03em] sm:text-[56px]">
+          Estructura y sostenibilidad de la deuda pública peruana
+        </h1>
+        <p class="hero-in mx-auto mt-4 max-w-[36rem] text-[19px] text-dim sm:text-[21px]">Composición por moneda, plazo y costo, 2000-2025.</p>
+        <p class="hero-in mt-6 text-[15px] text-dim">Por <span class="text-fg">Joseph Alexander Chinte Ponce</span>. Docente: Dr. Ciro Iván Machacuay Meza.</p>
+      </div>
+    </section>
+
+    <!-- ============ CÍRCULOS DE NAVEGACIÓN ============ -->
+    <nav aria-label="Secciones del trabajo" class="border-y border-white/10 bg-panel/60 py-12 sm:py-16">
+      <ul id="orbs" class="mx-auto flex max-w-page flex-wrap justify-center gap-x-6 gap-y-10 px-4 sm:gap-x-12 sm:px-6">
+        <li><a href="#hallazgos" class="orb group flex w-[104px] flex-col items-center text-center sm:w-[128px]">
+          <span class="orb-ring h-[88px] w-[88px] sm:h-[112px] sm:w-[112px]"><span class="orb-inner">
+            <svg viewBox="0 0 100 100" class="h-full w-full" aria-hidden="true"><path id="orb-spark" d="" fill="none" stroke="url(#orb-g)" stroke-width="4" stroke-linecap="round"/><defs><linearGradient id="orb-g"><stop offset="0" stop-color="#F07A47"/><stop offset="1" stop-color="#4C93E8"/></linearGradient></defs></svg>
+          </span></span>
+          <span class="mt-3 text-[15px] font-semibold text-fg">Hallazgos</span><span class="text-[13px] text-dim">4 gráficos en vivo</span></a></li>
+        <li><a href="#productos" class="orb group flex w-[104px] flex-col items-center text-center sm:w-[128px]">
+          <span class="orb-ring h-[88px] w-[88px] sm:h-[112px] sm:w-[112px]"><span class="orb-inner bg-white"><img id="orb-prod" alt="" class="h-full w-full object-cover object-top transition duration-500 group-hover:scale-110"></span></span>
+          <span class="mt-3 text-[15px] font-semibold text-fg">Productos</span><span class="text-[13px] text-dim" data-count="N1">Carpeta N1</span></a></li>
+        <li><a href="#desarrollo" class="orb group flex w-[104px] flex-col items-center text-center sm:w-[128px]">
+          <span class="orb-ring h-[88px] w-[88px] sm:h-[112px] sm:w-[112px]"><span class="orb-inner"><span class="font-serif text-[30px] text-fg sm:text-[38px]" style="font-family: 'Times New Roman', serif">T<span class="relative top-[.22em] -mx-[.12em] inline-block">E</span>X</span></span></span>
+          <span class="mt-3 text-[15px] font-semibold text-fg">Desarrollo</span><span class="text-[13px] text-dim" data-count="N2">Carpeta N2</span></a></li>
+        <li><a href="#codigo" class="orb group flex w-[104px] flex-col items-center text-center sm:w-[128px]">
+          <span class="orb-ring h-[88px] w-[88px] sm:h-[112px] sm:w-[112px]"><span class="orb-inner"><span class="font-mono text-[22px] font-medium text-soles sm:text-[28px]">.py</span></span></span>
+          <span class="mt-3 text-[15px] font-semibold text-fg">Código y datos</span><span class="text-[13px] text-dim" data-count="N3">Carpeta N3</span></a></li>
+        <li><a href="#profesor" class="orb group flex w-[104px] flex-col items-center text-center sm:w-[128px]">
+          <span class="orb-ring h-[88px] w-[88px] sm:h-[112px] sm:w-[112px]"><span class="orb-inner"><img src="assets/profesor/retrato.webp" alt="" class="h-full w-full object-cover object-[50%_20%] transition duration-500 group-hover:scale-110"></span></span>
+          <span class="mt-3 text-[15px] font-semibold text-fg">Al profesor</span><span class="text-[13px] text-dim">Dedicatoria</span></a></li>
+      </ul>
+    </nav>
+
+    <!-- ============ LA U ============ -->
+    <section id="la-u" class="relative overflow-hidden py-28 sm:py-40" aria-labelledby="h-u">
+      <div class="mx-auto max-w-page px-4 sm:px-6">
+        <h2 id="h-u" class="reveal-up balance max-w-[16ch] font-display text-[44px] font-semibold leading-[1.02] tracking-[-0.035em] sm:text-[80px]"><span class="metal-soft">La deuda dibujó una U.</span></h2>
+        <p class="reveal-up mt-6 max-w-[40rem] text-[19px] leading-snug text-dim sm:text-[22px]">
+          Bajó de <strong class="tnum font-semibold text-fg">50,3&nbsp;%</strong> del PBI en 2000 a
+          <strong class="tnum font-semibold text-fg">18,0&nbsp;%</strong> en 2014, y volvió a subir hasta
+          <strong class="tnum font-semibold text-fg">30,1&nbsp;%</strong> en 2025.
+        </p>
+      </div>
+      <div class="relative mt-10 h-[220px] sm:h-[340px]" aria-hidden="true">
+        <svg id="curve" class="h-full w-full" viewBox="0 0 1000 400" preserveAspectRatio="none">
+          <defs>
+            <linearGradient id="g-line" x1="0" x2="1"><stop offset="0" stop-color="#F07A47"/><stop offset=".55" stop-color="#4C93E8"/><stop offset="1" stop-color="#4C93E8"/></linearGradient>
+            <linearGradient id="g-fill" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#4C93E8" stop-opacity=".25"/><stop offset="1" stop-color="#4C93E8" stop-opacity="0"/></linearGradient>
+          </defs>
+          <path id="curve-fill" fill="url(#g-fill)" d=""/>
+          <path id="curve-line" fill="none" stroke="url(#g-line)" stroke-width="3" vector-effect="non-scaling-stroke" stroke-linecap="round" d=""/>
+        </svg>
+        <div class="pointer-events-none absolute inset-0 mx-auto flex max-w-page justify-between px-4 text-[13px] text-dim sm:px-6"><span class="self-start">2000</span><span class="self-end pb-2">2014</span><span class="self-start pt-16">2025</span></div>
+      </div>
+      <p class="reveal-up mx-auto mt-16 max-w-[50rem] px-4 text-center text-[21px] font-medium leading-[1.45] text-dim sm:text-[28px]">
+        Un estudio con <span class="text-fg">104 trimestres de datos extraídos de forma automatizada</span> del BCRP, el Banco Mundial y el MEF.
+        La pregunta: cómo cambió su composición por <span class="text-fg">origen, moneda y plazo</span>, y qué pasó con su <span class="text-fg">costo</span>.
+      </p>
+    </section>
+
+    <!-- ============ HALLAZGOS (gráficos en vivo) ============ -->
+    <div id="hallazgos" class="scroll-mt-12"></div>
+
+    <section class="bg-raise py-24 sm:py-32" aria-labelledby="h-origen">
+      <div class="mx-auto max-w-page px-4 sm:px-6">
+        <p class="from-left text-[17px] font-semibold text-dim sm:text-[21px]">Hallazgo 1. Origen</p>
+        <h2 id="h-origen" class="from-left balance mt-2 font-display text-[40px] font-semibold leading-[1.05] tracking-[-0.03em] sm:text-[64px]">De deber afuera a deber en casa.</h2>
+        <div class="mt-12 grid items-start gap-10 lg:grid-cols-12">
+          <div class="lg:col-span-4">
+            <div class="from-left border-t border-line pt-5">
+              <p class="text-[15px] text-dim">Deuda externa, % del total</p>
+              <p class="mt-1 font-display text-[56px] font-semibold leading-none tracking-tight tnum"><span class="text-ext">74,1</span><span class="text-[32px] text-dim"> → </span>46,5<span class="text-[32px] text-dim"> %</span></p>
+              <p class="mt-2 text-[15px] text-dim">promedio 2000-2009 frente a 2010-2019</p>
+            </div>
+            <p class="from-left mt-8 text-[17px] leading-relaxed text-dim">La caída se explicó <span class="text-fg">casi por completo por la reducción de la deuda externa</span>, mientras la interna crecía de cerca de 10&nbsp;% a más de 17&nbsp;% del PBI. Al cierre de 2025, la interna ya superaba a la externa.</p>
+          </div>
+          <figure class="lg:col-span-8">
+            <div class="par-chart rounded-3xl bg-black p-4 ring-1 ring-white/10 sm:p-6">
+              <div class="flex flex-wrap gap-x-5 gap-y-1 text-[13px] text-dim"><span><i class="mr-1.5 inline-block h-2.5 w-2.5 rounded-sm bg-ext align-middle"></i>Deuda externa</span><span><i class="mr-1.5 inline-block h-2.5 w-2.5 rounded-sm bg-soles align-middle"></i>Deuda interna</span><span class="ml-auto">% del PBI</span></div>
+              <div class="chart mt-3" data-chart="origen" role="img" aria-label="Gráfico animado: deuda pública del Perú por origen en % del PBI, 2000T1 a 2025T4. La deuda externa cae de 40,3 % a 12,9 % y la interna sube de 10,1 % a 17,3 %. Total 30,1 % en 2025T4."></div>
+            </div>
+            <figcaption class="mt-3 flex flex-wrap justify-between gap-2 text-[13px] text-dim"><span>Figura 1. Fuente: BCRPData.</span><button type="button" class="underline-offset-4 hover:text-fg hover:underline" data-fig="figura1_deuda_interna_externa">Ver figura original</button></figcaption>
+            <div class="keys mt-6 rounded-2xl bg-black/40 p-5 ring-1 ring-white/10 sm:p-6"><p class="text-[15px] font-semibold text-fg">Puntos para exponer</p><ul class="mt-3 space-y-2.5 text-[15px] leading-relaxed text-dim [&_b]:font-semibold [&_b]:text-fg"><li class="flex gap-3"><span class="mt-[9px] h-1.5 w-1.5 shrink-0 rounded-full bg-soles"></span><span>La deuda total cayó de <b>50,3 %</b> del PBI en 2000 a un mínimo de <b>18,0 %</b> en 2014; subió a <b>35,6 %</b> en 2021 y cerró 2025 en <b>30,1 %</b>.</span></li><li class="flex gap-3"><span class="mt-[9px] h-1.5 w-1.5 shrink-0 rounded-full bg-soles"></span><span>Promedio por subperiodo: <b>40,1 %</b> (2000-2009), <b>21,9 %</b> (2010-2019) y <b>32,1 %</b> (2020-2025) del PBI.</span></li><li class="flex gap-3"><span class="mt-[9px] h-1.5 w-1.5 shrink-0 rounded-full bg-soles"></span><span>La externa bajó de <b>30,2 %</b> a <b>15,4 %</b> del PBI en promedio, y la interna subió de <b>9,8 %</b> a <b>16,7 %</b> (2000-2009 frente a 2020-2025).</span></li><li class="flex gap-3"><span class="mt-[9px] h-1.5 w-1.5 shrink-0 rounded-full bg-soles"></span><span>La externa era el <b>80 %</b> del total en 2000 y el <b>32 %</b> en 2019. Desde 2023 T4 la interna supera a la externa.</span></li><li class="flex gap-3"><span class="mt-[9px] h-1.5 w-1.5 shrink-0 rounded-full bg-soles"></span><span>Correlación de <b>0,78</b> entre el nivel de la deuda y el peso de la deuda externa.</span></li></ul></div>
+          </figure>
+        </div>
+      </div>
+    </section>
+
+    <section class="py-24 sm:py-32" aria-labelledby="h-moneda">
+      <div class="mx-auto max-w-page px-4 sm:px-6">
+        <div class="grid items-start gap-10 lg:grid-cols-12">
+          <figure class="order-2 lg:order-1 lg:col-span-7">
+            <div class="par-chart rounded-3xl bg-raise p-4 ring-1 ring-white/10 sm:p-6">
+              <div class="flex flex-wrap gap-x-5 gap-y-1 text-[13px] text-dim"><span><i class="mr-1.5 inline-block h-2.5 w-2.5 rounded-sm bg-soles align-middle"></i>Soles</span><span><i class="mr-1.5 inline-block h-2.5 w-2.5 rounded-sm bg-ext align-middle"></i>Dólares</span><span><i class="mr-1.5 inline-block h-2.5 w-2.5 rounded-sm bg-eur align-middle"></i>Euros</span><span><i class="mr-1.5 inline-block h-2.5 w-2.5 rounded-sm bg-otr align-middle"></i>Otras</span></div>
+              <div class="chart mt-3" data-chart="moneda" role="img" aria-label="Gráfico animado: composición de la deuda por moneda en los 8 trimestres con boletín del MEF. La participación en soles sube de 41,2 % en 2010T1 a 53,7 % en 2025T4."></div>
+            </div>
+            <figcaption class="mt-3 flex flex-wrap justify-between gap-2 text-[13px] text-dim"><span>Figura 2. Fuente: boletines del MEF.</span><button type="button" class="underline-offset-4 hover:text-fg hover:underline" data-fig="figura2_composicion_moneda">Ver figura original</button></figcaption>
+            <div class="keys mt-6 rounded-2xl bg-black/40 p-5 ring-1 ring-white/10 sm:p-6"><p class="text-[15px] font-semibold text-fg">Puntos para exponer</p><ul class="mt-3 space-y-2.5 text-[15px] leading-relaxed text-dim [&_b]:font-semibold [&_b]:text-fg"><li class="flex gap-3"><span class="mt-[9px] h-1.5 w-1.5 shrink-0 rounded-full bg-soles"></span><span>El saldo de la deuda pasó de <b>S/ 91,7 mil millones</b> (2010 T1) a <b>S/ 359,0 mil millones</b> (2025 T4).</span></li><li class="flex gap-3"><span class="mt-[9px] h-1.5 w-1.5 shrink-0 rounded-full bg-soles"></span><span>En soles: de <b>41,2 %</b> a <b>53,7 %</b> del saldo (+12,5 puntos). En moneda extranjera: de <b>58,8 %</b> a <b>46,3 %</b>.</span></li><li class="flex gap-3"><span class="mt-[9px] h-1.5 w-1.5 shrink-0 rounded-full bg-soles"></span><span>Dólares: de <b>48,5 %</b> a <b>41,2 %</b>. Las otras monedas casi desaparecen: de <b>10,4 %</b> a <b>0,2 %</b>; el euro se mantiene cerca de <b>5 %</b>.</span></li><li class="flex gap-3"><span class="mt-[9px] h-1.5 w-1.5 shrink-0 rounded-full bg-soles"></span><span>Menos deuda en moneda extranjera significa <b>menos exposición</b> a una subida del tipo de cambio.</span></li><li class="flex gap-3"><span class="mt-[9px] h-1.5 w-1.5 shrink-0 rounded-full bg-soles"></span><span>Limitación: solo se obtuvieron <b>8 boletines</b> del MEF por el bloqueo antibots del portal.</span></li></ul></div>
+          </figure>
+          <div class="order-1 lg:order-2 lg:col-span-5">
+            <p class="from-right text-[17px] font-semibold text-dim sm:text-[21px]">Hallazgo 2. Moneda</p>
+            <h2 id="h-moneda" class="from-right balance mt-2 font-display text-[40px] font-semibold leading-[1.05] tracking-[-0.03em] sm:text-[56px]">Más soles, menos riesgo cambiario.</h2>
+            <div class="from-right mt-10 border-t border-line pt-5">
+              <p class="text-[15px] text-dim">Deuda en soles, % del saldo</p>
+              <p class="mt-1 font-display text-[56px] font-semibold leading-none tracking-tight tnum"><span class="text-dim">41,2</span><span class="text-[32px] text-dim"> → </span><span class="text-soles">53,7</span><span class="text-[32px] text-dim"> %</span></p>
+              <p class="mt-2 text-[15px] text-dim">2010T1 frente a 2025T4</p>
+            </div>
+            <p class="from-right mt-8 text-[17px] leading-relaxed text-dim">El Perú <span class="text-fg">redujo su dependencia de la deuda en moneda extranjera</span>; la participación en soles aumentó en casi todos los trimestres de 2024 y 2025.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="bg-raise py-24 sm:py-32" aria-labelledby="h-plazo">
+      <div class="mx-auto max-w-page px-4 sm:px-6">
+        <p class="from-left text-[17px] font-semibold text-dim sm:text-[21px]">Hallazgo 3. Plazo y costo</p>
+        <h2 id="h-plazo" class="from-left balance mt-2 font-display text-[40px] font-semibold leading-[1.05] tracking-[-0.03em] sm:text-[64px]">Largo plazo. Costo un poco mayor.</h2>
+        <div class="mt-12 grid items-start gap-10 lg:grid-cols-12">
+          <div class="grid gap-8 sm:grid-cols-2 lg:col-span-4 lg:grid-cols-1">
+            <div class="from-left border-t border-line pt-5">
+              <p class="text-[15px] text-dim">Vida media del portafolio</p>
+              <p class="mt-1 font-display text-[56px] font-semibold leading-none tracking-tight tnum"><span class="count" data-to="11.7" data-dec="1">11,7</span><span class="text-[28px] text-dim"> años</span></p>
+              <p class="mt-2 text-[15px] text-dim">estable entre 2010 y 2025</p>
+            </div>
+            <div class="from-left border-t border-line pt-5">
+              <p class="text-[15px] text-dim">Costo promedio</p>
+              <p class="mt-1 font-display text-[56px] font-semibold leading-none tracking-tight tnum"><span class="text-dim">5,81</span><span class="text-[28px] text-dim"> → </span>6,28<span class="text-[28px] text-dim"> %</span></p>
+              <p class="mt-2 text-[15px] text-dim">2010T1 frente a 2025T4</p>
+            </div>
+          </div>
+          <figure class="lg:col-span-8">
+            <div class="par-chart rounded-3xl bg-black p-4 ring-1 ring-white/10 sm:p-6">
+              <div class="flex flex-wrap gap-x-5 gap-y-1 text-[13px] text-dim"><span><i class="mr-1.5 inline-block h-2.5 w-2.5 rounded-full bg-soles align-middle"></i>Vida media (años)</span><span><i class="mr-1.5 inline-block h-2.5 w-2.5 rounded-full bg-ext align-middle"></i>Costo promedio (%)</span></div>
+              <div class="chart mt-3" data-chart="plazo" role="img" aria-label="Gráfico animado: vida media de la deuda, cerca de 11,7 años, y costo promedio, de 5,81 % a 6,28 %, en los 8 trimestres con boletín del MEF."></div>
+            </div>
+            <figcaption class="mt-3 flex flex-wrap justify-between gap-2 text-[13px] text-dim"><span>Figura 3. Fuente: boletines del MEF.</span><button type="button" class="underline-offset-4 hover:text-fg hover:underline" data-fig="figura3_vida_media_costo">Ver figura original</button></figcaption>
+            <div class="keys mt-6 rounded-2xl bg-black/40 p-5 ring-1 ring-white/10 sm:p-6"><p class="text-[15px] font-semibold text-fg">Puntos para exponer</p><ul class="mt-3 space-y-2.5 text-[15px] leading-relaxed text-dim [&_b]:font-semibold [&_b]:text-fg"><li class="flex gap-3"><span class="mt-[9px] h-1.5 w-1.5 shrink-0 rounded-full bg-soles"></span><span>Vida media: de <b>11,38</b> a <b>11,70 años</b> (+0,32). La deuda se paga en plazos largos, cerca de 12 años.</span></li><li class="flex gap-3"><span class="mt-[9px] h-1.5 w-1.5 shrink-0 rounded-full bg-soles"></span><span>Duración: de <b>7,05</b> a <b>6,71 años</b>, con un plazo de reprecio similar: deuda <b>mayormente a tasa fija</b>.</span></li><li class="flex gap-3"><span class="mt-[9px] h-1.5 w-1.5 shrink-0 rounded-full bg-soles"></span><span>Costo promedio: de <b>5,81 %</b> a <b>6,28 %</b> (+0,47 puntos), un aumento moderado.</span></li><li class="flex gap-3"><span class="mt-[9px] h-1.5 w-1.5 shrink-0 rounded-full bg-soles"></span><span>Posibles causas: el <b>mayor peso de la deuda en soles</b> y un entorno de <b>tasas más altas</b>.</span></li></ul></div>
+          </figure>
+        </div>
+      </div>
+    </section>
+
+    <section class="py-24 sm:py-32" aria-labelledby="h-intereses">
+      <div class="mx-auto max-w-page px-4 sm:px-6">
+        <div class="grid items-start gap-10 lg:grid-cols-12">
+          <figure class="order-2 lg:order-1 lg:col-span-7">
+            <div class="par-chart rounded-3xl bg-raise p-4 ring-1 ring-white/10 sm:p-6">
+              <div class="flex flex-wrap gap-x-5 text-[13px] text-dim"><span><i class="mr-1.5 inline-block h-2.5 w-2.5 rounded-sm bg-ext align-middle"></i>Intereses</span><span class="ml-auto">% de los ingresos públicos</span></div>
+              <div class="chart mt-3" data-chart="intereses" role="img" aria-label="Gráfico animado: intereses de la deuda como % de los ingresos públicos, 2000 a 2021. 13,5 % en 2000, mínimo de 4,8 % en 2014 y 6,6 % en 2021."></div>
+            </div>
+            <figcaption class="mt-3 flex flex-wrap justify-between gap-2 text-[13px] text-dim"><span>Figura 4. Fuente: Banco Mundial.</span><button type="button" class="underline-offset-4 hover:text-fg hover:underline" data-fig="figura4_intereses_ingresos">Ver figura original</button></figcaption>
+            <div class="keys mt-6 rounded-2xl bg-black/40 p-5 ring-1 ring-white/10 sm:p-6"><p class="text-[15px] font-semibold text-fg">Puntos para exponer</p><ul class="mt-3 space-y-2.5 text-[15px] leading-relaxed text-dim [&_b]:font-semibold [&_b]:text-fg"><li class="flex gap-3"><span class="mt-[9px] h-1.5 w-1.5 shrink-0 rounded-full bg-soles"></span><span>En 2000, los intereses se llevaban <b>13,5 %</b> de los ingresos públicos; en 2014, solo <b>4,8 %</b>; en 2021, <b>6,6 %</b>.</span></li><li class="flex gap-3"><span class="mt-[9px] h-1.5 w-1.5 shrink-0 rounded-full bg-soles"></span><span>Promedio por subperiodo: <b>10,7 %</b> (2000-2009), <b>5,6 %</b> (2010-2019) y <b>7,4 %</b> (2020-2021).</span></li><li class="flex gap-3"><span class="mt-[9px] h-1.5 w-1.5 shrink-0 rounded-full bg-soles"></span><span>Correlación de <b>0,97</b> con el nivel de la deuda: a más deuda, más intereses.</span></li><li class="flex gap-3"><span class="mt-[9px] h-1.5 w-1.5 shrink-0 rounded-full bg-soles"></span><span>La deuda neta pasó de casi cero en 2014 a <b>22,7 %</b> del PBI en 2025: hay <b>menos margen fiscal</b> que hace una década.</span></li><li class="flex gap-3"><span class="mt-[9px] h-1.5 w-1.5 shrink-0 rounded-full bg-soles"></span><span>Los datos del Banco Mundial llegan hasta <b>2021</b>.</span></li></ul></div>
+          </figure>
+          <div class="order-1 lg:order-2 lg:col-span-5">
+            <p class="from-right text-[17px] font-semibold text-dim sm:text-[21px]">Hallazgo 4. Carga de intereses</p>
+            <h2 id="h-intereses" class="from-right balance mt-2 font-display text-[40px] font-semibold leading-[1.05] tracking-[-0.03em] sm:text-[56px]">Pagar la deuda pesa menos que en 2000.</h2>
+            <div class="from-right mt-10 border-t border-line pt-5">
+              <p class="text-[15px] text-dim">Intereses, % de los ingresos públicos</p>
+              <p class="mt-1 font-display text-[56px] font-semibold leading-none tracking-tight tnum"><span class="text-ext">13,5</span><span class="text-[32px] text-dim"> → </span>6,6<span class="text-[32px] text-dim"> %</span></p>
+              <p class="mt-2 text-[15px] text-dim">2000 frente a 2021, con un mínimo de 4,8&nbsp;% en 2014</p>
+            </div>
+            <p class="from-right mt-8 text-[17px] leading-relaxed text-dim">El nivel de la deuda se movió casi en paralelo con la carga de intereses: <span class="text-fg">correlación de 0,97</span>.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="bg-raise py-24 sm:py-32" aria-labelledby="h-cifras">
+      <div class="mx-auto max-w-page px-4 sm:px-6">
+        <h2 id="h-cifras" class="from-left font-display text-[32px] font-semibold tracking-[-0.025em] sm:text-[48px]">Las cifras del estudio.</h2>
+        <dl class="mt-12 grid gap-x-10 gap-y-10 sm:grid-cols-2 lg:grid-cols-3">
+          <div class="stat border-t border-line pt-5"><dt class="text-[15px] text-dim">Observaciones trimestrales</dt><dd class="mt-1 font-display text-[48px] font-semibold tnum"><span class="count" data-to="104">104</span></dd><dd class="text-[15px] text-dim">2000T1 a 2025T4, 27 columnas</dd></div>
+          <div class="stat border-t border-line pt-5"><dt class="text-[15px] text-dim">Fuentes oficiales</dt><dd class="mt-1 font-display text-[48px] font-semibold tnum"><span class="count" data-to="3">3</span></dd><dd class="text-[15px] text-dim">BCRPData, Banco Mundial y MEF</dd></div>
+          <div class="stat border-t border-line pt-5"><dt class="text-[15px] text-dim">Boletines del MEF parseados</dt><dd class="mt-1 font-display text-[48px] font-semibold tnum"><span class="count" data-to="8">8</span></dd><dd class="text-[15px] text-dim">el portal bloqueó el resto con un antibots</dd></div>
+          <div class="stat border-t border-line pt-5"><dt class="text-[15px] text-dim">Deuda y peso de la deuda externa</dt><dd class="mt-1 font-display text-[48px] font-semibold tnum">0,78</dd><dd class="text-[15px] text-dim">correlación</dd></div>
+          <div class="stat border-t border-line pt-5"><dt class="text-[15px] text-dim">Tipo de cambio y bonos de no residentes</dt><dd class="mt-1 font-display text-[48px] font-semibold tnum">0,69</dd><dd class="text-[15px] text-dim">correlación</dd></div>
+          <div class="stat border-t border-line pt-5"><dt class="text-[15px] text-dim">Deuda neta en 2025</dt><dd class="mt-1 font-display text-[48px] font-semibold tnum">22,7<span class="text-[24px] text-dim"> % PBI</span></dd><dd class="text-[15px] text-dim">desde casi cero en 2014</dd></div>
+        </dl>
+      </div>
+    </section>
+
+    <section class="py-28 sm:py-40" aria-labelledby="h-conclusion">
+      <div class="mx-auto max-w-page px-4 sm:px-6">
+        <p class="from-left text-[17px] font-semibold text-dim sm:text-[21px]">Conclusión</p>
+        <h2 id="h-conclusion" class="mt-2 font-display text-[40px] font-semibold leading-[1.04] tracking-[-0.035em] sm:text-[72px] lg:text-[88px]">
+          <span class="from-left block">Más sólida que a</span><span class="from-left block">inicios de siglo.</span>
+          <span class="from-right block text-dim">Con menos margen</span><span class="from-right block text-dim">que hace una década.</span>
+        </h2>
+        <p class="reveal-up mt-12 max-w-[44rem] text-[19px] leading-relaxed text-dim">El riesgo se desplazó del descalce cambiario del gobierno hacia la dependencia de inversionistas extranjeros. La recomendación: <span class="text-fg">seguir financiándose en soles y a largo plazo, diversificar la base de inversionistas y reconstruir los ahorros fiscales</span> que permitieron enfrentar la pandemia.</p>
+      </div>
+    </section>
+
+    <!-- ============ N1 PRODUCTOS ============ -->
+    <section id="productos" class="scroll-mt-12 bg-raise py-24 sm:py-32" aria-labelledby="h-productos">
+      <div class="mx-auto max-w-page px-4 sm:px-6">
+        <p class="from-left text-[17px] font-semibold text-dim sm:text-[21px]">Carpeta N1. Productos</p>
+        <h2 id="h-productos" class="from-left balance mt-2 font-display text-[40px] font-semibold leading-[1.05] tracking-[-0.03em] sm:text-[64px]">Todo lo que salió de los datos.</h2>
+        <div id="featured" class="mt-14 grid gap-5 lg:grid-cols-3"></div>
+        <div class="mt-20">
+          <div class="flex flex-wrap items-end justify-between gap-4">
+            <h3 class="font-display text-[28px] font-semibold tracking-tight sm:text-[36px]">Colección de lecturas</h3>
+            <div role="tablist" aria-label="Tipo de documento" class="flex flex-wrap gap-1 rounded-full bg-black/60 p-1" id="tabs"></div>
+          </div>
+          <p id="tab-desc" class="mt-3 max-w-[40rem] text-[15px] text-dim"></p>
+          <div id="gallery" role="tabpanel" class="mt-8 grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-4"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ N2 DESARROLLO ============ -->
+    <section id="desarrollo" class="scroll-mt-12 py-24 sm:py-32" aria-labelledby="h-desarrollo">
+      <div class="mx-auto max-w-page px-4 sm:px-6">
+        <p class="from-left text-[17px] font-semibold text-dim sm:text-[21px]">Carpeta N2. Desarrollo</p>
+        <h2 id="h-desarrollo" class="from-left balance mt-2 font-display text-[40px] font-semibold leading-[1.05] tracking-[-0.03em] sm:text-[64px]">Cada documento, escrito en LaTeX.</h2>
+        <p class="from-left mt-5 max-w-[40rem] text-[17px] leading-relaxed text-dim">Las plantillas listas para compilar con pdfLaTeX: el texto, las cuatro figuras y los logos de la universidad.</p>
+        <div class="mt-12 grid gap-6 lg:grid-cols-12">
+          <div class="win reveal-up lg:col-span-7">
+            <div class="win-bar flex items-center gap-2 border-b border-white/10 px-4 py-3"><span class="bg-[#ff5f57]"></span><span class="bg-[#febc2e]"></span><span class="bg-[#28c840]"></span><span class="ml-3 font-mono text-[12px] text-dim">beamer_unidad2.tex</span></div>
+            <pre id="tex" class="h-[340px] overflow-hidden p-5 font-mono text-[12.5px] leading-[1.7] text-dim sm:text-[13px]"></pre>
+          </div>
+          <div id="templates" class="grid content-start gap-4 lg:col-span-5"></div>
+        </div>
+        <div class="mt-12">
+          <h3 class="font-display text-[22px] font-semibold tracking-tight sm:text-[28px]">Plantillas de los 20 pósters</h3>
+          <div id="poster-zips" class="mt-6 grid grid-cols-2 gap-3 sm:grid-cols-4 lg:grid-cols-5"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ N3 CÓDIGO Y DATOS ============ -->
+    <section id="codigo" class="scroll-mt-12 bg-raise py-24 sm:py-32" aria-labelledby="h-codigo">
+      <div class="mx-auto max-w-page px-4 sm:px-6">
+        <p class="from-left text-[17px] font-semibold text-dim sm:text-[21px]">Carpeta N3. Base de datos y código</p>
+        <h2 id="h-codigo" class="from-left balance mt-2 font-display text-[40px] font-semibold leading-[1.05] tracking-[-0.03em] sm:text-[64px]">Del dato oficial a la figura, con código.</h2>
+        <div class="mt-12 grid gap-6 lg:grid-cols-12">
+          <div class="win reveal-up lg:col-span-7">
+            <div class="win-bar flex items-center gap-2 border-b border-white/10 px-4 py-3"><span class="bg-[#ff5f57]"></span><span class="bg-[#febc2e]"></span><span class="bg-[#28c840]"></span><span class="ml-3 font-mono text-[12px] text-dim">log_ejecucion.txt</span></div>
+            <div id="term" class="h-[360px] overflow-hidden p-5 font-mono text-[12px] leading-[1.75] sm:text-[12.5px]" aria-label="Registro de ejecución del código, reproducido línea por línea" role="log"></div>
+          </div>
+          <ol class="grid content-start gap-3 lg:col-span-5">
+            <li class="step rounded-2xl bg-black/60 p-5 ring-1 ring-white/10"><p class="font-mono text-[13px] text-soles">01_extraccion_api.py</p><p class="mt-1 text-[15px] text-dim">Series del BCRPData e indicadores del Banco Mundial por API, sin claves.</p></li>
+            <li class="step rounded-2xl bg-black/60 p-5 ring-1 ring-white/10"><p class="font-mono text-[13px] text-soles">02_scraping_web.py</p><p class="mt-1 text-[15px] text-dim">Rastreo del MEF en gob.pe y parseo de los boletines PDF, respetando robots.txt.</p></li>
+            <li class="step rounded-2xl bg-black/60 p-5 ring-1 ring-white/10"><p class="font-mono text-[13px] text-soles">03_limpieza_datos.py</p><p class="mt-1 text-[15px] text-dim">Todas las fuentes unidas por trimestre: 104 filas, con hash SHA-256.</p></li>
+            <li class="step rounded-2xl bg-black/60 p-5 ring-1 ring-white/10"><p class="font-mono text-[13px] text-soles">04_analisis.py</p><p class="mt-1 text-[15px] text-dim">Promedios, correlaciones y las cuatro figuras del artículo.</p></li>
+          </ol>
+        </div>
+        <h3 class="mt-16 font-display text-[22px] font-semibold tracking-tight sm:text-[28px]">Qué hay dentro</h3>
+        <div id="n3-folders" class="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-3"></div>
+        <p class="reveal-up mt-12 max-w-[44rem] text-[17px] leading-relaxed text-dim">Cuando el portal del MEF bloqueó las consultas automatizadas, no se evadió la protección: <span class="text-fg">se buscaron rutas oficiales alternativas y se documentó la limitación</span> en el registro de incidencias.</p>
+      </div>
+    </section>
+
+    <!-- ============ DEDICATORIA ============ -->
+    <section id="profesor" class="relative scroll-mt-12 overflow-hidden py-28 sm:py-40" aria-labelledby="h-profesor">
+      <div class="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_60%_50%_at_70%_40%,rgba(76,147,232,.14),transparent_70%)]" aria-hidden="true"></div>
+      <div class="relative mx-auto grid max-w-page items-center gap-14 px-4 sm:px-6 lg:grid-cols-12">
+        <div class="relative order-2 mx-auto w-full max-w-[460px] lg:order-1 lg:col-span-5">
+          <div class="prof-a overflow-hidden rounded-[28px] ring-1 ring-white/10">
+            <img src="assets/profesor/retrato.webp" width="783" height="862" loading="lazy" decoding="async" alt="Retrato del Dr. Ciro Iván Machacuay Meza, de traje oscuro y brazos cruzados." class="h-auto w-full">
+          </div>
+          <div class="prof-b absolute -bottom-10 -right-4 w-[48%] overflow-hidden rounded-[22px] shadow-2xl shadow-black ring-4 ring-black sm:-right-10">
+            <img src="assets/profesor/aula.webp" width="850" height="872" loading="lazy" decoding="async" alt="El Dr. Machacuay exponiendo frente a un público, junto a una bandera universitaria." class="h-auto w-full">
+          </div>
+        </div>
+        <div class="order-1 lg:order-2 lg:col-span-7">
+          <p class="from-right text-[17px] font-semibold text-dim sm:text-[21px]">Dedicatoria</p>
+          <h2 id="h-profesor" class="from-right balance mt-2 font-display text-[40px] font-semibold leading-[1.04] tracking-[-0.035em] sm:text-[64px]">Gracias, Dr. Ciro Iván Machacuay Meza.</h2>
+          <div class="from-right mt-8 space-y-5 text-[19px] leading-relaxed text-dim">
+            <p>Este trabajo existe porque alguien nos pidió hacerlo bien. Durante este semestre, en Finanzas I, usted no solo nos enseñó a entender la deuda y su costo: <span class="text-fg">nos enseñó a buscar los datos en su fuente, a escribir con rigor y a defender cada cifra.</span></p>
+            <p>Gracias por su trayectoria, que es ejemplo para quienes empezamos; por su paciencia en cada revisión, por la exigencia que nos hizo crecer y por su <span class="text-fg">compromiso con enseñar y guiarnos</span> hasta el final.</p>
+          </div>
+          <p class="from-right mt-10 font-display text-[24px] font-semibold tracking-tight text-fg sm:text-[28px]">Con gratitud y respeto,</p>
+          <p class="from-right mt-1 text-[17px] text-dim">Joseph Alexander Chinte Ponce, Finanzas I, 2026-II.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ EXPLORADOR COMPLETO ============ -->
+    <section id="archivos" class="scroll-mt-12 bg-raise py-24 sm:py-32" aria-labelledby="h-archivos">
+      <div class="mx-auto max-w-page px-4 sm:px-6">
+        <p class="from-left text-[17px] font-semibold text-dim sm:text-[21px]">Archivos</p>
+        <h2 id="h-archivos" class="from-left balance mt-2 font-display text-[40px] font-semibold leading-[1.05] tracking-[-0.03em] sm:text-[64px]">La carpeta completa, abierta.</h2>
+        <p class="from-left mt-5 max-w-[40rem] text-[17px] text-dim">Recorre las tres carpetas del trabajo y abre cualquier archivo aquí mismo: <span id="file-count" class="text-fg">131 archivos</span>.</p>
+        <div id="explorer" class="reveal-up mt-12 overflow-hidden rounded-3xl bg-black ring-1 ring-white/10"></div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="border-t border-white/10 py-12">
+    <div class="mx-auto max-w-page px-4 text-[13px] leading-relaxed text-dim sm:px-6">
+      <p class="text-fg">Estructura y sostenibilidad de la deuda pública peruana: composición por moneda, plazo y costo, 2000-2025.</p>
+      <p class="mt-2">Joseph Alexander Chinte Ponce. Escuela Profesional de Economía, Universidad Nacional del Centro del Perú. Finanzas I (055D), 2026-II.</p>
+      <p class="mt-2">Fuentes: BCRPData, Banco Mundial y Ministerio de Economía y Finanzas. Datos con corte al cuarto trimestre de 2025.</p>
+    </div>
+  </footer>
+
+  <dialog id="viewer" class="w-[min(1200px,94vw)] max-w-none rounded-3xl bg-[#fbfbf9] p-0 text-black" aria-label="Figura original">
+    <form method="dialog" class="flex justify-end p-2"><button class="flex h-11 w-11 items-center justify-center rounded-full bg-black/10 hover:bg-black/20" aria-label="Cerrar"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></form>
+    <img id="viewer-img" alt="" class="block h-auto w-full px-3 pb-4 sm:px-6 sm:pb-6">
+  </dialog>
+
+
+  <!-- ================= LECTOR INTEGRADO ================= -->
+  <div id="reader" hidden role="dialog" aria-modal="true" aria-labelledby="rd-title" class="fixed inset-0 z-50 flex flex-col bg-[#0a0a0b]">
+    <header class="flex min-h-[60px] items-center gap-2 border-b border-white/10 bg-[#121213]/95 px-3 py-2 backdrop-blur sm:gap-3 sm:px-5">
+      <button type="button" id="rd-close" class="rd-btn" aria-label="Cerrar el lector">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg><span class="ml-1 hidden sm:inline">Volver</span>
+      </button>
+      <div class="min-w-0 flex-1">
+        <p id="rd-kicker" class="truncate text-[12px] text-dim"></p>
+        <h2 id="rd-title" class="truncate font-display text-[16px] font-semibold tracking-tight sm:text-[18px]"></h2>
+      </div>
+      <div id="rd-zoom" class="hidden items-center gap-1">
+        <button type="button" class="rd-btn" data-zoom="-1" aria-label="Alejar">−</button>
+        <span id="rd-zv" class="w-12 text-center text-[13px] tnum text-dim">100 %</span>
+        <button type="button" class="rd-btn" data-zoom="1" aria-label="Acercar">+</button>
+      </div>
+      <span id="rd-pages" class="hidden whitespace-nowrap text-[13px] tnum text-dim md:inline"></span>
+      <a id="rd-dl" class="rd-btn" download aria-label="Descargar archivo"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11m0 0l-4-4m4 4l4-4M5 20h14"/></svg><span class="ml-1.5 hidden lg:inline">Descargar</span></a>
+      <a id="rd-new" class="rd-btn hidden sm:inline-flex" target="_blank" rel="noopener" aria-label="Abrir en una pestaña nueva"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></svg></a>
+    </header>
+    <div class="flex min-h-0 flex-1">
+      <aside class="rd-side hidden w-[290px] shrink-0 overflow-y-auto border-r border-white/10 bg-[#0f0f10] p-3 lg:block" aria-label="Archivos de la misma carpeta">
+        <p id="rd-folder" class="px-2 pb-3 pt-1 text-[12px] font-semibold text-dim"></p>
+        <ul id="rd-list" class="space-y-1"></ul>
+      </aside>
+      <div id="rd-main" class="relative min-w-0 flex-1 overflow-auto" tabindex="-1"></div>
+    </div>
+    <footer class="flex items-center justify-between gap-3 border-t border-white/10 bg-[#121213] px-3 py-2 sm:px-5">
+      <button type="button" id="rd-prev" class="rd-btn"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg><span class="ml-1">Anterior</span></button>
+      <span id="rd-pos" class="truncate text-[13px] tnum text-dim"></span>
+      <button type="button" id="rd-next" class="rd-btn"><span class="mr-1">Siguiente</span><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button>
+    </footer>
+  </div>
+  <script src="assets/manifest.js"></script>
+  <script src="assets/data.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
+
+  <!-- ================= Lógica principal ================= -->
+  <script>
+  (() => {
+    const M = window.MANIFEST, D = window.DATA;
+    const REDUCE = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const HAS_GSAP = !!(window.gsap && window.ScrollTrigger);
+    if (HAS_GSAP) gsap.registerPlugin(ScrollTrigger);
+
+    const url = p => p.split('/').map(encodeURIComponent).join('/');
+    const fmtSize = b => b < 1024 ? b + ' B' : b < 1048576 ? (b / 1024).toFixed(0) + ' KB' : (b / 1048576).toFixed(1).replace('.', ',') + ' MB';
+    const nf = (v, d = 1) => v.toFixed(d).replace('.', ',');
+    const strip = s => s.replace(/Chinte Ponce Joseph Alexander\s*/g, '').replace(/\s*Joseph Alexander Chinte Ponce/g, '').replace(/^\((.*)\)$/, '$1').trim();
+    const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+    const findDir = (node, test) => {
+      if (node.type === 'dir' && test(node)) return node;
+      for (const c of node.children || []) { const r = findDir(c, test); if (r) return r; }
+      return null;
+    };
+    const byName = re => findDir(M.tree, n => re.test(n.name));
+    const firstFile = d => d && d.children.find(c => c.type === 'file');
+    const files = d => d ? d.children.filter(c => c.type === 'file') : [];
+    const count = n => n.type === 'file' ? 1 : n.children.reduce((a, c) => a + count(c), 0);
+    const root = M.tree;
+    const N1 = byName(/^N1 /), N2 = byName(/^N2 /), N3 = byName(/^N3 /);
+    document.querySelector('[data-count=N1]').textContent = count(N1) + ' archivos';
+    document.querySelector('[data-count=N2]').textContent = count(N2) + ' archivos';
+    document.querySelector('[data-count=N3]').textContent = count(N3) + ' archivos';
+
+    /* ---------- visor de figuras originales ---------- */
+    const viewer = document.getElementById('viewer'), viewerImg = document.getElementById('viewer-img');
+    viewer.addEventListener('click', e => { if (e.target === viewer) viewer.close(); });
+
+    /* ---------- curva en U ---------- */
+    const tot = D.ext.map((v, i) => v + D.int[i]);
+    const upath = (W, H, lo, hi) => tot.map((v, i) => (i ? 'L' : 'M') + (i / (tot.length - 1) * W).toFixed(1) + ' ' + (H - (v - lo) / (hi - lo) * H).toFixed(1)).join(' ');
+    const ud = upath(1000, 400, 12, 54);
+    const line = document.getElementById('curve-line');
+    line.setAttribute('d', ud);
+    document.getElementById('curve-fill').setAttribute('d', ud + ' L1000 400 L0 400 Z');
+    document.getElementById('orb-spark').setAttribute('d', tot.map((v, i) => (i ? 'L' : 'M') + (14 + i / (tot.length - 1) * 72).toFixed(1) + ' ' + (78 - (v - 15) / 38 * 52).toFixed(1)).join(' '));
+
+    /* =====================================================
+       GRÁFICOS EN VIVO (SVG hecho a mano con tus datos)
+       ===================================================== */
+    const COL = { blue: '#4C93E8', orange: '#F07A47', green: '#30C48D', yellow: '#E3B341', grid: 'rgba(255,255,255,.08)', text: '#8e8e93' };
+    const NS = 'http://www.w3.org/2000/svg';
+    const el = (tag, attrs, parent) => { const e = document.createElementNS(NS, tag); for (const k in attrs) e.setAttribute(k, attrs[k]); if (parent) parent.appendChild(e); return e; };
+    const txt = (parent, x, y, s, extra = {}) => { const t = el('text', { x, y, fill: COL.text, 'font-size': 12, 'font-family': 'Inter, system-ui, sans-serif', ...extra }, parent); t.textContent = s; return t; };
+    const qLabel = q => q.replace('T', ' T');
+
+    // etiqueta legible sobre cualquier fondo (borde oscuro)
+    function note(g, x, y, s, anchor = 'start', small = false, color = '#fff') {
+      return txt(g, x, y, s, { 'text-anchor': anchor, fill: color, 'font-weight': 600, 'font-size': small ? 11 : 12.5, 'paint-order': 'stroke', stroke: 'rgba(0,0,0,.75)', 'stroke-width': 3.5, 'stroke-linejoin': 'round' });
+    }
+    function ann(g, cx, cy, s, anchor, dy, small, color = '#fff') {
+      el('circle', { cx, cy, r: 4, fill: color, stroke: '#000', 'stroke-width': 1.5 }, g);
+      return note(g, cx + (anchor === 'start' ? 6 : anchor === 'end' ? -6 : 0), cy + dy, s, anchor, small, color);
+    }
+
+    function yAxis(svg, m, iw, ih, max, step, suffix = '') {
+      for (let v = 0; v <= max + 1e-9; v += step) {
+        const y = m.t + ih - v / max * ih;
+        el('line', { x1: m.l, x2: m.l + iw, y1: y, y2: y, stroke: COL.grid }, svg);
+        txt(svg, m.l - 8, y + 4, nf(v, 0) + suffix, { 'text-anchor': 'end' });
+      }
+    }
+
+    const SPECS = {
+      // Figura 1: área apilada interna + externa, 104 trimestres
+      origen(svg, w, h) {
+        const m = { l: 34, r: 10, t: 12, b: 26 }, iw = w - m.l - m.r, ih = h - m.t - m.b, n = D.q.length, max = 55;
+        const x = i => m.l + i / (n - 1) * iw, y = v => m.t + ih - v / max * ih;
+        yAxis(svg, m, iw, ih, 50, 10);
+        for (let yr = 2000; yr <= 2025; yr += (w < 560 ? 10 : 5)) txt(svg, x((yr - 2000) * 4), h - 6, yr, { 'text-anchor': 'middle' });
+        const clip = el('clipPath', { id: 'clip-origen' }, el('defs', {}, svg));
+        const cr = el('rect', { x: m.l - 2, y: 0, width: iw + 4, height: h }, clip);
+        const g = el('g', { 'clip-path': 'url(#clip-origen)' }, svg);
+        const lineI = D.int.map((v, i) => `${i ? 'L' : 'M'}${x(i).toFixed(1)} ${y(v).toFixed(1)}`).join(' ');
+        const lineT = tot.map((v, i) => `${i ? 'L' : 'M'}${x(i).toFixed(1)} ${y(v).toFixed(1)}`).join(' ');
+        const back = D.int.map((v, i) => [x(i), y(v)]).reverse().map(p => `L${p[0].toFixed(1)} ${p[1].toFixed(1)}`).join(' ');
+        el('path', { d: lineT + ' ' + back + ' Z', fill: COL.orange, opacity: .9 }, g);
+        el('path', { d: `${lineI} L${x(n - 1)} ${y(0)} L${x(0)} ${y(0)} Z`, fill: COL.blue, opacity: .95 }, g);
+        el('path', { d: lineT, fill: 'none', stroke: '#fff', 'stroke-opacity': .55, 'stroke-width': 1.5 }, g);
+        el('path', { d: lineI, fill: 'none', stroke: '#000', 'stroke-opacity': .5, 'stroke-width': 1.5 }, g);
+        const end = el('g', { opacity: 0 }, svg);
+        el('circle', { cx: x(n - 1), cy: y(tot[n - 1]), r: 5, fill: '#fff', class: 'pulse' }, end);
+        el('circle', { cx: x(n - 1), cy: y(tot[n - 1]), r: 4, fill: '#fff' }, end);
+        // anotaciones para exponer
+        const notes = el('g', { opacity: 0 }, svg), small = w < 560;
+        let iMin = 0; tot.forEach((v, i) => { if (v < tot[iMin]) iMin = i; });
+        let iMax = 60; for (let i = 60; i < n; i++) if (tot[i] > tot[iMax]) iMax = i;
+        let iCross = n - 1; while (iCross > 0 && D.int[iCross - 1] > D.ext[iCross - 1]) iCross--;
+        el('line', { x1: x(iCross), x2: x(iCross), y1: y(0), y2: y(tot[iCross]), stroke: '#fff', 'stroke-opacity': .8, 'stroke-dasharray': '2 3' }, notes);
+        note(notes, x(iCross) - 6, y(3), small ? 'Interna > externa' : 'Desde ' + qLabel(D.q[iCross]) + ', interna > externa', 'end', small);
+        ann(notes, x(0), y(tot[0]), nf(tot[0]) + ' % en 2000', 'start', -10, small);
+        ann(notes, x(iMin), y(tot[iMin]), 'Mínimo: ' + nf(tot[iMin]) + ' % (' + D.q[iMin].slice(0, 4) + ')', 'middle', -12, small);
+        if (!small) ann(notes, x(iMax), y(tot[iMax]), 'Pico: ' + nf(tot[iMax]) + ' % (' + D.q[iMax].slice(0, 4) + ')', 'end', -12, small);
+        note(notes, x(n - 1) - 4, y(tot[n - 1]) - 14, nf(tot[n - 1]) + ' % en 2025', 'end', small);
+        const mk = el('g', { opacity: 0 }, svg);
+        const ml = el('line', { y1: m.t, y2: m.t + ih, stroke: '#fff', 'stroke-opacity': .7, 'stroke-dasharray': '3 4' }, mk);
+        const d1 = el('circle', { r: 4.5, fill: COL.orange, stroke: '#fff', 'stroke-width': 2 }, mk);
+        const d2 = el('circle', { r: 4.5, fill: COL.blue, stroke: '#fff', 'stroke-width': 2 }, mk);
+        return {
+          n, stepMs: 110, hold: 2200,
+          intro: tl => tl.fromTo(cr, { attr: { width: 0 } }, { attr: { width: iw + 4 }, duration: 4.2, ease: 'power1.inOut' }).to([end, notes], { opacity: 1, duration: .6 }),
+          finalState: () => { cr.setAttribute('width', iw + 4); end.setAttribute('opacity', 1); notes.setAttribute('opacity', 1); },
+          index: px => Math.round((px - m.l) / iw * (n - 1)),
+          xAt: i => x(i),
+          mark(i) {
+            mk.setAttribute('opacity', 1);
+            ml.setAttribute('x1', x(i)); ml.setAttribute('x2', x(i));
+            d1.setAttribute('cx', x(i)); d1.setAttribute('cy', y(tot[i]));
+            d2.setAttribute('cx', x(i)); d2.setAttribute('cy', y(D.int[i]));
+            return [qLabel(D.q[i]), [[COL.orange, 'Externa', nf(D.ext[i]) + ' %'], [COL.blue, 'Interna', nf(D.int[i]) + ' %'], ['#fff', 'Total', nf(tot[i]) + ' %']]];
+          },
+        };
+      },
+
+      // Figura 2: barras apiladas por moneda
+      moneda(svg, w, h) {
+        const rows = D.mef, n = rows.length, m = { l: 34, r: 6, t: 30, b: 36 }, iw = w - m.l - m.r, ih = h - m.t - m.b;
+        const slot = iw / n, bw = Math.min(56, slot * .64), y = v => m.t + ih - v / 100 * ih;
+        yAxis(svg, m, iw, ih, 100, 20);
+        const keys = [['soles', COL.blue], ['dolares', COL.orange], ['euros', COL.green], ['otras', COL.yellow]];
+        const bars = [], labels = [];
+        rows.forEach((r, i) => {
+          const cx = m.l + slot * i + slot / 2, g = el('g', {}, svg);
+          let acc = 0;
+          const segs = keys.map(([k, c]) => {
+            const v = r[k] || 0, y1 = y(acc + v), hh = y(acc) - y1; acc += v;
+            return { rect: el('rect', { x: cx - bw / 2, y: y1, width: bw, height: Math.max(0, hh - 1), fill: c, rx: 2 }, g), y1, hh: Math.max(0, hh - 1) };
+          });
+          const lab = txt(g, cx, y(r.soles / 2) + 4, Math.round(r.soles) + '%', { 'text-anchor': 'middle', fill: '#fff', 'font-weight': 600, 'font-size': w < 480 ? 10 : 12, opacity: 0 });
+          const [yy, qq] = r.q.split('T');
+          txt(svg, cx, h - 20, yy, { 'text-anchor': 'middle' }); txt(svg, cx, h - 6, 'T' + qq, { 'text-anchor': 'middle' });
+          bars.push({ g, segs }); labels.push(lab);
+        });
+        // anotaciones: cambio en soles y "otras monedas" en 2010
+        const notes = el('g', { opacity: 0 }, svg), small = w < 560, x0 = m.l + slot / 2, x1 = m.l + slot * (n - 1) + slot / 2;
+        const d = rows[n - 1].soles - rows[0].soles;
+        el('path', { d: `M${x0} ${m.t - 8} L${x1 - 6} ${m.t - 8}`, stroke: COL.blue, 'stroke-width': 2 }, notes);
+        el('path', { d: `M${x1 - 8} ${m.t - 13} L${x1} ${m.t - 8} L${x1 - 8} ${m.t - 3} Z`, fill: COL.blue }, notes);
+        note(notes, (x0 + x1) / 2, m.t - 13, '+' + nf(d) + ' puntos en soles', 'middle', small, COL.blue);
+        const o = rows[0];
+        if (o.otras > 3) note(notes, x0, y(100 - o.otras / 2) + 4, 'Otras ' + nf(o.otras) + ' %', 'middle', true, '#1d1d1f').setAttribute('stroke', 'rgba(255,255,255,.0)');
+        return {
+          n, stepMs: 1300, hold: 1600,
+          intro: tl => {
+            bars.forEach((b, i) => b.segs.forEach((s, k) => tl.fromTo(s.rect, { attr: { y: y(0), height: 0 } }, { attr: { y: s.y1, height: s.hh }, duration: .7, ease: 'power2.out' }, .25 * i + .15 * k)));
+            tl.to(labels, { opacity: 1, duration: .4, stagger: .1 }, '-=.4').to(notes, { opacity: 1, duration: .6 });
+          },
+          finalState: () => { labels.forEach(l => l.setAttribute('opacity', 1)); notes.setAttribute('opacity', 1); },
+          index: px => Math.floor((px - m.l) / slot),
+          xAt: i => m.l + slot * i + slot / 2,
+          mark(i) {
+            bars.forEach((b, k) => b.g.setAttribute('opacity', k === i ? 1 : .35));
+            const r = rows[i];
+            return [qLabel(r.q), [[COL.blue, 'Soles', nf(r.soles) + ' %'], [COL.orange, 'Dólares', nf(r.dolares) + ' %'], [COL.green, 'Euros', nf(r.euros) + ' %'], [COL.yellow, 'Otras', nf(r.otras) + ' %']]];
+          },
+          unmark: () => bars.forEach(b => b.g.setAttribute('opacity', 1)),
+        };
+      },
+
+      // Figura 3: dos paneles (vida media y costo)
+      plazo(svg, w, h) {
+        const rows = D.mef, n = rows.length, m = { l: 40, r: 12, t: 22, b: 36 }, iw = w - m.l - m.r, gap = 34;
+        const ph = (h - m.t - m.b - gap) / 2, slot = iw / n, cx = i => m.l + slot * i + slot / 2;
+        const panels = [
+          { key: 'vida', c: COL.blue, lo: 10.5, hi: 12.5, top: m.t, name: 'Vida media, años', fmt: v => nf(v, 2) + ' años' },
+          { key: 'costo', c: COL.orange, lo: 5.5, hi: 6.6, top: m.t + ph + gap, name: 'Costo promedio, %', fmt: v => nf(v, 2) + ' %' },
+        ];
+        const paths = [], dots = [];
+        panels.forEach(p => {
+          const y = v => p.top + ph - (v - p.lo) / (p.hi - p.lo) * ph;
+          [p.lo, (p.lo + p.hi) / 2, p.hi].forEach(v => { el('line', { x1: m.l, x2: m.l + iw, y1: y(v), y2: y(v), stroke: COL.grid }, svg); txt(svg, m.l - 8, y(v) + 4, nf(v, 1), { 'text-anchor': 'end' }); });
+          txt(svg, m.l, p.top - 8, p.name, { fill: p.c, 'font-weight': 600 });
+          const d = rows.map((r, i) => `${i ? 'L' : 'M'}${cx(i).toFixed(1)} ${y(r[p.key]).toFixed(1)}`).join(' ');
+          paths.push(el('path', { d, fill: 'none', stroke: p.c, 'stroke-width': 2.5, 'stroke-linejoin': 'round' }, svg));
+          dots.push(rows.map((r, i) => el('circle', { cx: cx(i), cy: y(r[p.key]), r: 4.5, fill: '#000', stroke: p.c, 'stroke-width': 2.5 }, svg)));
+          p.y = y;
+        });
+        // valores inicial y final de cada panel
+        const notes = el('g', { opacity: 0 }, svg), small = w < 560;
+        panels.forEach(p => {
+          const a = rows[0][p.key], b = rows[n - 1][p.key];
+          note(notes, cx(0), p.y(a) + (a > (p.lo + p.hi) / 2 ? 20 : -12), nf(a, 2), 'middle', small, p.c);
+          note(notes, cx(n - 1), p.y(b) - 12, nf(b, 2) + (p.key === 'vida' ? ' años' : ' %'), 'end', small, p.c);
+        });
+        rows.forEach((r, i) => { const [yy, qq] = r.q.split('T'); txt(svg, cx(i), h - 20, yy, { 'text-anchor': 'middle' }); txt(svg, cx(i), h - 6, 'T' + qq, { 'text-anchor': 'middle' }); });
+        const mk = el('line', { y1: m.t - 4, y2: h - m.b + 2, stroke: '#fff', 'stroke-opacity': .5, 'stroke-dasharray': '3 4', opacity: 0 }, svg);
+        svg.insertBefore(mk, svg.firstChild);
+        return {
+          n, stepMs: 1200, hold: 1600,
+          intro: tl => {
+            paths.forEach((p, k) => { const L = p.getTotalLength(); tl.fromTo(p, { strokeDasharray: L, strokeDashoffset: L }, { strokeDashoffset: 0, duration: 2.6, ease: 'power1.inOut' }, k * .4); });
+            dots.flat().forEach((d, k) => tl.from(d, { attr: { r: 0 }, duration: .35, ease: 'back.out(2)' }, .3 + (k % n) * .3 + Math.floor(k / n) * .4));
+            tl.to(notes, { opacity: 1, duration: .6 });
+          },
+          finalState: () => notes.setAttribute('opacity', 1),
+          index: px => Math.floor((px - m.l) / slot),
+          xAt: cx,
+          mark(i) {
+            mk.setAttribute('opacity', 1); mk.setAttribute('x1', cx(i)); mk.setAttribute('x2', cx(i));
+            dots.forEach((ds, k) => ds.forEach((d, j) => { d.setAttribute('r', j === i ? 7 : 4.5); d.setAttribute('fill', j === i ? panels[k].c : '#000'); }));
+            const r = rows[i];
+            return [qLabel(r.q), [[COL.blue, 'Vida media', panels[0].fmt(r.vida)], [COL.orange, 'Costo', panels[1].fmt(r.costo)]]];
+          },
+        };
+      },
+
+      // Figura 4: barras anuales de intereses
+      intereses(svg, w, h) {
+        const rows = D.int_ing, n = rows.length, m = { l: 30, r: 6, t: 12, b: 26 }, iw = w - m.l - m.r, ih = h - m.t - m.b, max = 15;
+        const slot = iw / n, bw = slot * .68, y = v => m.t + ih - v / max * ih;
+        yAxis(svg, m, iw, ih, 15, 5);
+        const bars = rows.map((r, i) => {
+          const b = el('rect', { x: m.l + slot * i + (slot - bw) / 2, y: y(r.v), width: bw, height: y(0) - y(r.v), rx: Math.min(4, bw / 3), fill: r.y === 2014 ? COL.blue : COL.orange }, svg);
+          if ((r.y - 2000) % (w < 560 ? 7 : 3) === 0) txt(svg, m.l + slot * i + slot / 2, h - 6, r.y, { 'text-anchor': 'middle' });
+          return b;
+        });
+        // anotaciones: valores clave y promedios por subperiodo
+        const tag = el('g', { opacity: 0 }, svg), small = w < 560, bx = i => m.l + slot * i + slot / 2;
+        const at = yr => rows.findIndex(r => r.y === yr);
+        [[2000, COL.orange], [2014, COL.blue], [2021, COL.orange]].forEach(([yr, c]) => {
+          const i = at(yr); if (i < 0) return;
+          note(tag, bx(i), y(rows[i].v) - (yr === 2014 ? 30 : 8), (yr === 2014 ? 'Mínimo ' : '') + nf(rows[i].v) + ' %', yr === 2000 ? 'start' : yr === 2021 ? 'end' : 'middle', small, c === COL.blue ? COL.blue : '#fff');
+        });
+        [[2000, 2009], [2010, 2019], [2020, 2021]].forEach(([a, b]) => {
+          const ia = at(a), ib = at(b); if (ia < 0 || ib < 0) return;
+          const vals = rows.slice(ia, ib + 1).map(r => r.v), avg = vals.reduce((s, v) => s + v, 0) / vals.length;
+          el('line', { x1: m.l + slot * ia + 2, x2: m.l + slot * (ib + 1) - 2, y1: y(avg), y2: y(avg), stroke: '#fff', 'stroke-width': 2, 'stroke-dasharray': '5 4' }, tag);
+          if (ib - ia > 2) note(tag, m.l + slot * ia + 4, y(avg) - 7, 'prom. ' + nf(avg) + ' %', 'start', true);
+        });
+        return {
+          n, stepMs: 520, hold: 1800,
+          intro: tl => {
+            bars.forEach((b, i) => tl.fromTo(b, { attr: { y: y(0), height: 0 } }, { attr: { y: +b.getAttribute('y'), height: +b.getAttribute('height') }, duration: .6, ease: 'power2.out' }, i * .09));
+            tl.to(tag, { opacity: 1, duration: .6 });
+          },
+          finalState: () => tag.setAttribute('opacity', 1),
+          index: px => Math.floor((px - m.l) / slot),
+          xAt: i => m.l + slot * i + slot / 2,
+          mark(i) {
+            bars.forEach((b, k) => b.setAttribute('opacity', k === i ? 1 : .4));
+            return [String(rows[i].y), [[rows[i].y === 2014 ? COL.blue : COL.orange, 'Intereses', nf(rows[i].v) + ' % de ingresos']]];
+          },
+          unmark: () => bars.forEach(b => b.setAttribute('opacity', 1)),
+        };
+      },
+    };
+
+    // Controlador: dibuja, reproduce la intro como un video lento y luego
+    // recorre los datos con un cursor que se mueve solo (se pausa al pasar el mouse).
+    class LiveChart {
+      constructor(host) {
+        this.host = host; this.spec = SPECS[host.dataset.chart]; this.played = false; this.i = 0; this.timer = null; this.hover = false; this.visible = false;
+        this.read = document.createElement('div'); this.read.className = 'read'; this.read.style.opacity = 0;
+        this.build();
+        new ResizeObserver(() => { if (Math.abs(this.host.clientWidth - this.w) > 24) this.build(); }).observe(host);
+        new IntersectionObserver(es => es.forEach(e => {
+          this.visible = e.isIntersecting;
+          if (e.isIntersecting && !this.played) this.play();
+          else if (e.isIntersecting && this.played) this.loop();
+          else this.stop();
+        }), { threshold: .35 }).observe(host);
+        const pick = ev => {
+          const r = this.svg.getBoundingClientRect(), px = (ev.clientX - r.left) * (this.w / r.width);
+          const i = Math.max(0, Math.min(this.api.n - 1, this.api.index(px)));
+          this.show(i);
+        };
+        host.addEventListener('pointermove', e => { this.hover = true; this.stop(); pick(e); });
+        host.addEventListener('pointerdown', e => { this.hover = true; this.stop(); pick(e); });
+        host.addEventListener('pointerleave', () => { this.hover = false; if (this.visible && this.played) this.loop(); });
+      }
+      build() {
+        this.w = Math.max(280, this.host.clientWidth);
+        const h = this.w < 520 ? Math.round(this.w * .78) : Math.round(Math.min(420, this.w * .52));
+        this.host.innerHTML = '';
+        this.svg = el('svg', { viewBox: `0 0 ${this.w} ${h}`, width: this.w, height: h, 'aria-hidden': 'true' }, this.host);
+        this.host.appendChild(this.read);
+        this.api = this.spec(this.svg, this.w, h);
+        if (this.played || REDUCE || !HAS_GSAP) { this.api.finalState(); this.played = true; this.show(this.api.n - 1); }
+      }
+      play() {
+        this.played = true;
+        const tl = gsap.timeline({ onComplete: () => { if (this.visible && !this.hover) this.loop(); } });
+        this.api.intro(tl);
+      }
+      show(i) {
+        this.i = i;
+        const [title, rows] = this.api.mark(i);
+        this.read.innerHTML = `<p class="font-semibold text-fg tnum">${esc(title)}</p>` + rows.map(([c, k, v]) => `<p class="flex items-center gap-2 tnum"><i style="background:${c}" class="inline-block h-2 w-2 rounded-full"></i><span class="text-dim">${esc(k)}</span><span class="ml-auto pl-3 text-fg">${esc(v)}</span></p>`).join('');
+        const sx = this.svg.getBoundingClientRect().width / this.w || 1, xpx = this.api.xAt(i) * sx, half = this.read.offsetWidth / 2, W = this.host.clientWidth;
+        this.read.style.left = Math.max(half, Math.min(W - half, xpx)) + 'px';
+        this.read.style.opacity = 1;
+      }
+      loop() {
+        if (REDUCE || this.timer || this.hover) return;
+        const step = () => {
+          let i = this.i + 1, wait = this.api.stepMs;
+          if (i >= this.api.n) { i = 0; }
+          if (i === this.api.n - 1) wait = this.api.hold;
+          this.show(i);
+          this.timer = setTimeout(step, wait);
+        };
+        if (this.i >= this.api.n - 1) this.i = -1;
+        step();
+      }
+      stop() { clearTimeout(this.timer); this.timer = null; }
+    }
+    document.querySelectorAll('[data-chart]').forEach(h => new LiveChart(h));
+
+    /* ---------- N1: productos ---------- */
+    const art = firstFile(byName(/Artículo \(Journal\)/)), beam = firstFile(byName(/Beamer\)/)), post = firstFile(byName(/Poster de Journal/));
+    if (art) { document.getElementById('nav-articulo').href = url(art.path); document.getElementById('nav-articulo').dataset.view = art.path; document.getElementById('orb-prod').src = art.thumb; }
+    const featured = [
+      { f: art, title: 'Artículo científico', text: 'El estudio completo en formato de revista, con resumen en español e inglés.' },
+      { f: beam, title: 'Presentación Beamer', text: 'Las diapositivas para exponer los resultados.' },
+      { f: post, title: 'Póster propio', text: 'El estudio resumido en una sola lámina, formato journal.' },
+    ].filter(x => x.f);
+    document.getElementById('featured').innerHTML = featured.map(x => `
+      <a href="${url(x.f.path)}" data-view="${esc(x.f.path)}" class="feat group flex flex-col overflow-hidden rounded-3xl bg-black ring-1 ring-white/10 transition hover:ring-white/30">
+        <div class="relative aspect-[4/3] overflow-hidden bg-[#0a0a0a]">
+          <img src="${x.f.thumb}" width="${x.f.tw}" height="${x.f.th}" alt="Primera página: ${esc(x.title)}" loading="lazy" decoding="async" class="thumb-par absolute inset-x-6 top-6 w-[calc(100%-3rem)] rounded-lg shadow-2xl shadow-black transition duration-500 group-hover:scale-[1.02]">
+        </div>
+        <div class="flex flex-1 flex-col p-7">
+          <h3 class="text-[21px] font-semibold">${x.title}</h3>
+          <p class="mt-2 flex-1 text-[15px] leading-relaxed text-dim">${x.text}</p>
+          <p class="mt-5 text-[15px] font-medium text-soles">Leer aquí <span class="text-dim">(${x.f.pages} pág., ${fmtSize(x.f.size)})</span></p>
+        </div>
+      </a>`).join('');
+
+    const groups = [
+      { key: 'posters', label: 'Pósters', desc: 'Veinte pósters en español, uno por cada artículo revisado.', dir: byName(/Posters en español/) },
+      { key: 'en', label: 'Artículos en inglés', desc: 'Los veinte artículos de referencia en su idioma original.', dir: byName(/Artículos en inglés/) },
+      { key: 'es', label: 'Traducidos', desc: 'Los mismos veinte artículos, traducidos al español.', dir: byName(/Artículos traducidos/) },
+    ].filter(g => g.dir);
+    const tabs = document.getElementById('tabs'), gallery = document.getElementById('gallery'), tabDesc = document.getElementById('tab-desc');
+    const label = name => { const m = name.match(/(\d+)/); return (/poster/i.test(name) ? 'Póster ' : 'Artículo ') + (m ? m[1] : ''); };
+    function show(key, animate) {
+      const g = groups.find(x => x.key === key);
+      tabs.querySelectorAll('[role=tab]').forEach(t => {
+        const on = t.dataset.key === key;
+        t.setAttribute('aria-selected', on); t.tabIndex = on ? 0 : -1;
+        t.className = 'min-h-[40px] rounded-full px-4 text-[14px] font-medium transition ' + (on ? 'bg-fg text-black' : 'text-dim hover:text-fg');
+      });
+      tabDesc.textContent = g.desc; gallery.setAttribute('aria-label', g.label);
+      gallery.innerHTML = files(g.dir).map(f => `
+        <a href="${url(f.path)}" data-view="${esc(f.path)}" class="group block">
+          <div class="overflow-hidden rounded-2xl bg-white ring-1 ring-white/10 transition group-hover:ring-white/40" style="aspect-ratio:${f.tw}/${f.th}">
+            <img src="${f.thumb}" width="${f.tw}" height="${f.th}" alt="" loading="lazy" decoding="async" class="h-full w-full object-cover object-top transition duration-500 group-hover:scale-[1.03]">
+          </div>
+          <p class="mt-3 text-[15px] font-medium">${label(f.name)}</p>
+          <p class="text-[13px] text-dim">${f.pages} pág., ${fmtSize(f.size)}</p>
+        </a>`).join('');
+      if (animate && HAS_GSAP && !REDUCE) gsap.from(gallery.children, { opacity: 0, y: 16, duration: .45, ease: 'power2.out', stagger: .035 });
+    }
+    tabs.innerHTML = groups.map(g => `<button type="button" role="tab" data-key="${g.key}" aria-controls="gallery">${g.label}</button>`).join('');
+    tabs.addEventListener('click', e => { const b = e.target.closest('[role=tab]'); if (b) show(b.dataset.key, true); });
+    tabs.addEventListener('keydown', e => {
+      if (!['ArrowRight', 'ArrowLeft'].includes(e.key)) return;
+      const list = [...tabs.querySelectorAll('[role=tab]')], i = list.indexOf(document.activeElement);
+      const nx = list[(i + (e.key === 'ArrowRight' ? 1 : list.length - 1)) % list.length]; nx.focus(); show(nx.dataset.key, true);
+    });
+    if (groups.length) show(groups[0].key, false);
+
+    /* ---------- N2: desarrollo ---------- */
+    const thumbOf = f => f && f.thumb;
+    const zips = files(N2);
+    const tplInfo = [
+      [/Artículo template/, 'Artículo', 'Fuente LaTeX del artículo científico.', thumbOf(art)],
+      [/Beamer template/, 'Beamer', 'beamer_unidad2.tex, las 4 figuras y los logos.', thumbOf(beam)],
+      [/Poster Propio template/, 'Póster propio', 'poster_unidad2.tex, figuras y logos.', thumbOf(post)],
+    ];
+    document.getElementById('templates').innerHTML = tplInfo.map(([re, t, d, th]) => {
+      const z = zips.find(f => re.test(f.name)); if (!z) return '';
+      return `<a href="${url(z.path)}" data-view="${esc(z.path)}" class="tpl group flex items-center gap-4 rounded-2xl bg-raise p-4 ring-1 ring-white/10 transition hover:ring-white/30">
+        <span class="h-16 w-20 shrink-0 overflow-hidden rounded-lg bg-white">${th ? `<img src="${th}" alt="" class="h-full w-full object-cover object-top" loading="lazy">` : ''}</span>
+        <span class="min-w-0 flex-1"><span class="block text-[17px] font-semibold">${t}</span><span class="block text-[14px] text-dim">${d}</span></span>
+        <span class="shrink-0 text-right text-[13px] text-soles">Ver contenido<br><span class="text-dim">.zip, ${fmtSize(z.size)}</span></span></a>`;
+    }).join('');
+    const pz = files(byName(/Templates de Pósters/));
+    document.getElementById('poster-zips').innerHTML = pz.map(f => `<a href="${url(f.path)}" data-view="${esc(f.path)}" class="pz flex items-center justify-between rounded-xl bg-raise px-4 py-3 text-[14px] ring-1 ring-white/10 transition hover:ring-white/30"><span>${label(f.name)}</span><span class="text-[12px] text-dim">${fmtSize(f.size)}</span></a>`).join('');
+
+    const TEX = [
+      ['c', '% Beamer de la exposición: 10 diapositivas'],
+      ['k', '\\documentclass[aspectratio=169,11pt]{beamer}'],
+      ['', ''],
+      ['k', '\\usepackage[utf8]{inputenc}'],
+      ['k', '\\usepackage{booktabs}'],
+      ['k', '\\usepackage{tikz}'],
+      ['k', '\\usepackage{qrcode}'],
+      ['', ''],
+      ['c', '% Colores (los mismos del artículo)'],
+      ['b', '\\definecolor{azul}{RGB}{0,120,190}'],
+      ['o', '\\definecolor{naranja}{RGB}{235,104,52}'],
+      ['g', '\\definecolor{verde}{RGB}{27,140,100}'],
+      ['', ''],
+      ['k', '\\setbeamercolor{frametitle}{fg=white,bg=azul}'],
+      ['k', '\\setbeamercolor{itemize item}{fg=naranja}'],
+      ['k', '\\setbeamertemplate{navigation symbols}{}'],
+    ];
+    const texCol = { c: '#6e6e73', k: '#c9c9ce', b: '#4C93E8', o: '#F07A47', g: '#30C48D', '': '#c9c9ce' };
+    const texEl = document.getElementById('tex');
+    texEl.innerHTML = TEX.map(([k, s]) => `<div style="color:${texCol[k]}">${esc(s) || '&nbsp;'}</div>`).join('');
+
+    /* ---------- N3: terminal con el log real ---------- */
+    const LOG = [
+      ['h', '$ python codigo/01_extraccion_api.py'],
+      ['', 'BCRP bcrp_deuda_trimestral.json | HTTP 200 | 104 periodos | 7 series'],
+      ['', 'BCRP bcrp_tipo_cambio_mensual.json | HTTP 200 | 312 periodos'],
+      ['', 'BM GC.DOD.TOTL.GD.ZS | HTTP 200 | 26 filas'],
+      ['', 'BM DT.DOD.DPPG.CD | HTTP 200 | 26 filas'],
+      ['', 'BM GC.XPN.INTP.RV.ZS | HTTP 200 | 22 con valor | 2000-2021'],
+      ['h', '$ python codigo/02_scraping_web.py'],
+      ['', 'robots.txt www.gob.pe | permitido=True'],
+      ['', 'gob.pe listado pagina 1 | HTTP 200 | 163759 bytes'],
+      ['ok', 'MEF PDF 2024-06-30 | descargado | 2532133 bytes'],
+      ['ok', 'MEF PDF 2024-12-31 | descargado | 709926 bytes'],
+      ['ok', 'MEF PDF 2025-06-30 | descargado | 2474502 bytes'],
+      ['ok', 'MEF PDF 2025-12-31 | descargado | 512867 bytes'],
+      ['warn', 'MEF PDF 2024-03-31 | no_intentado: desafio antibots activo'],
+      ['h', '$ python codigo/03_limpieza_datos.py'],
+      ['ok', 'datos_procesados_2024200494M.csv | 104 filas x 27 columnas'],
+      ['h', '$ python codigo/04_analisis.py'],
+      ['ok', 'salidas/ | 4 figuras y tablas generadas'],
+    ];
+    const logCol = { h: '#f5f5f7', '': '#8e8e93', ok: '#30C48D', warn: '#E3B341' };
+    const term = document.getElementById('term');
+    const termLine = ([k, s]) => `<div style="color:${logCol[k]}">${k === 'ok' ? '✓ ' : k === 'warn' ? '! ' : ''}${esc(s)}</div>`;
+    term.innerHTML = LOG.map(termLine).join('');
+
+    const N3info = [
+      [/^codigo$/, 'Código', 'Los 6 scripts de Python, en orden de ejecución.'],
+      [/^datos_crudos$/, 'Datos crudos', 'JSON de las API, HTML rastreado y los boletines PDF del MEF, sin editar.'],
+      [/^datos_procesados$/, 'Datos procesados', 'La base trimestral final y su hash SHA-256.'],
+      [/^salidas$/, 'Salidas', 'Las tablas en CSV y las cuatro figuras del artículo.'],
+      [/^evidencias_incidencias$/, 'Evidencias', 'Capturas y respuestas del bloqueo antibots del MEF.'],
+    ];
+    const cards = N3info.map(([re, t, d]) => {
+      const dir = N3.children.find(c => c.type === 'dir' && re.test(c.name)); if (!dir) return '';
+      return `<button type="button" data-open="${esc(dir.name)}" class="fold group rounded-2xl bg-black/60 p-5 text-left ring-1 ring-white/10 transition hover:ring-white/30">
+        <span class="flex items-center gap-3"><svg width="26" height="26" viewBox="0 0 24 24" fill="#4C93E8" aria-hidden="true"><path d="M3 6.5A2.5 2.5 0 0 1 5.5 4h3.6l2 2h7.4A2.5 2.5 0 0 1 21 8.5v9a2.5 2.5 0 0 1-2.5 2.5h-13A2.5 2.5 0 0 1 3 17.5z"/></svg><span class="text-[17px] font-semibold">${t}</span><span class="ml-auto text-[13px] text-dim tnum">${count(dir)} archivos</span></span>
+        <span class="mt-2 block text-[15px] leading-relaxed text-dim">${d}</span>
+        <span class="mt-3 block text-[14px] font-medium text-soles">Abrir carpeta</span></button>`;
+    });
+    const docs = files(N3);
+    cards.push(`<div class="fold rounded-2xl bg-black/60 p-5 ring-1 ring-white/10"><p class="text-[17px] font-semibold">Documentación</p><ul class="mt-2 space-y-1 text-[15px]">${docs.map(f => `<li><a class="text-soles hover:underline" href="${url(f.path)}" data-view="${esc(f.path)}">${esc(f.name)}</a></li>`).join('')}</ul></div>`);
+    document.getElementById('n3-folders').innerHTML = cards.join('');
+
+    /* ---------- explorador ---------- */
+    const icon = ext => {
+      const c = { pdf: '#F07A47', zip: '#a1a1a6', py: '#4C93E8', csv: '#30c48d', json: '#e3b341', png: '#c084fc', html: '#f472b6', md: '#f5f5f7', txt: '#f5f5f7' }[ext] || '#a1a1a6';
+      return `<span class="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-white/[.06] text-[10px] font-semibold uppercase tracking-wide" style="color:${c}" aria-hidden="true">${esc(ext || 'file').slice(0, 4)}</span>`;
+    };
+    const folderSvg = `<svg width="22" height="22" viewBox="0 0 24 24" fill="#4C93E8" aria-hidden="true"><path d="M3 6.5A2.5 2.5 0 0 1 5.5 4h3.6l2 2h7.4A2.5 2.5 0 0 1 21 8.5v9a2.5 2.5 0 0 1-2.5 2.5h-13A2.5 2.5 0 0 1 3 17.5z"/></svg>`;
+    const chev = `<svg class="chev" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>`;
+    function render(n, depth) {
+      if (n.type === 'file') {
+        return `<li><a href="${url(n.path)}" data-view="${esc(n.path)}" class="flex min-h-[52px] items-center gap-3 rounded-xl px-3 py-2 hover:bg-white/[.06]">${icon(n.ext)}<span class="min-w-0 flex-1 [overflow-wrap:anywhere] text-[15px]">${esc(n.name)}</span><span class="shrink-0 text-[13px] text-dim tnum">${fmtSize(n.size)}</span></a></li>`;
+      }
+      const name = depth === 0 ? n.name : (strip(n.name) || n.name);
+      return `<li><details data-name="${esc(n.name)}" ${depth === 0 ? 'open' : ''}>
+        <summary class="flex min-h-[52px] items-center gap-3 rounded-xl px-3 py-2 text-dim hover:bg-white/[.06]">${chev}${folderSvg}<span class="min-w-0 flex-1 [overflow-wrap:anywhere] text-[15px] font-medium text-fg">${esc(name)}</span><span class="shrink-0 text-[13px] tnum">${count(n)} archivos</span></summary>
+        <ul class="ml-4 border-l border-white/10 pl-2 sm:ml-6 sm:pl-3">${n.children.map(c => render(c, depth + 1)).join('')}</ul></details></li>`;
+    }
+    const explorer = document.getElementById('explorer');
+    explorer.innerHTML = `<ul class="p-2 sm:p-4">${render(root, 0)}</ul>`;
+    document.getElementById('file-count').textContent = count(root) + ' archivos';
+    document.querySelectorAll('[data-open]').forEach(b => b.addEventListener('click', () => {
+      const det = [...explorer.querySelectorAll('details')].find(d => d.dataset.name === b.dataset.open); if (!det) return;
+      for (let p = det; p; p = p.parentElement.closest('details')) p.open = true;
+      const s = det.querySelector('summary');
+      s.scrollIntoView({ behavior: REDUCE ? 'auto' : 'smooth', block: 'center' });
+      s.classList.remove('flash'); void s.offsetWidth; s.classList.add('flash');
+      setTimeout(() => s.focus({ preventScroll: true }), 600);
+    }));
+
+
+    /* =====================================================
+       LECTOR INTEGRADO: cada archivo tiene su propia vista
+       dentro de la misma página (enlace propio: #ver=ruta)
+       ===================================================== */
+    const LIB = {
+      pdf: 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js',
+      pdfw: 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js',
+      zip: 'https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js',
+    };
+    const loadScript = src => new Promise((res, rej) => {
+      const old = document.querySelector(`script[src="${src}"]`);
+      if (old) { if (old.dataset.ok) res(); else old.addEventListener('load', res); return; }
+      const sc = document.createElement('script'); sc.src = src;
+      sc.onload = () => { sc.dataset.ok = 1; res(); }; sc.onerror = rej; document.head.appendChild(sc);
+    });
+    const NODE = new Map();
+    (function idx(n, parent) { if (n.type === 'file') NODE.set(n.path, { n, parent }); else n.children.forEach(c => idx(c, n)); })(root, null);
+
+    const R = { open: false, tok: 0, z: 1, pushed: false, opener: null, cleanup: [] };
+    const $ = id => document.getElementById(id);
+    const rd = $('reader'), main = $('rd-main'), zoomBox = $('rd-zoom');
+    const KIND = { pdf: 'PDF', png: 'Imagen', jpg: 'Imagen', jpeg: 'Imagen', webp: 'Imagen', py: 'Código Python', md: 'Documento', txt: 'Texto', csv: 'Tabla CSV', json: 'Datos JSON', html: 'Página HTML guardada', zip: 'Archivo ZIP', tex: 'Código LaTeX', example: 'Configuración' };
+    const extOf = name => (name.match(/\.([a-z0-9]+)$/i) || [, ''])[1].toLowerCase();
+    const prettyName = n => strip(n.replace(/\.[a-z0-9]+$/i, '')) || n;
+    const showZoom = on => { zoomBox.style.display = on && innerWidth >= 640 ? 'flex' : 'none'; };
+
+    function openViewer(path, opener) {
+      if (!NODE.has(path)) return;
+      R.opener = opener || document.activeElement;
+      R.pushed = true;
+      location.hash = 'ver=' + encodeURIComponent(path);
+    }
+    function closeViewer() {
+      if (R.pushed) { R.pushed = false; history.back(); }
+      else { history.replaceState(null, '', location.pathname + location.search); hideReader(); }
+    }
+    function route() {
+      const m = location.hash.match(/^#ver=(.+)$/);
+      if (m) { const p = decodeURIComponent(m[1]); if (NODE.has(p)) showFile(p); }
+      else if (R.open) hideReader();
+    }
+    window.addEventListener('hashchange', route);
+
+    function hideReader() {
+      R.open = false; R.tok++; R.cleanup.forEach(f => f()); R.cleanup = [];
+      const done = () => {
+        rd.hidden = true; main.innerHTML = '';
+        document.documentElement.style.overflow = '';
+        document.querySelector('main').inert = false; document.querySelector('body > header').inert = false;
+        if (R.opener && R.opener.focus) R.opener.focus({ preventScroll: true });
+      };
+      if (HAS_GSAP && !REDUCE) gsap.to(rd, { opacity: 0, duration: .22, ease: 'power1.in', onComplete: done }); else done();
+    }
+
+    function showFile(path) {
+      const { n, parent } = NODE.get(path), ext = extOf(n.name), tok = ++R.tok;
+      R.cleanup.forEach(f => f()); R.cleanup = [];
+      if (!R.open) {
+        R.open = true; rd.hidden = false;
+        document.documentElement.style.overflow = 'hidden';
+        document.querySelector('main').inert = true; document.querySelector('body > header').inert = true;
+        if (HAS_GSAP && !REDUCE) gsap.fromTo(rd, { opacity: 0, scale: .985 }, { opacity: 1, scale: 1, duration: .35, ease: 'power2.out', clearProps: 'transform' });
+        else rd.style.opacity = 1;
+        setTimeout(() => $('rd-close').focus(), 50);
+      }
+      const folder = strip(parent.name) || parent.name;
+      $('rd-title').textContent = prettyName(n.name);
+      $('rd-kicker').textContent = folder + '  ·  ' + (KIND[ext] || ext.toUpperCase()) + '  ·  ' + fmtSize(n.size);
+      $('rd-dl').href = url(n.path); $('rd-dl').setAttribute('download', n.name); $('rd-new').href = url(n.path);
+      $('rd-pages').textContent = ''; showZoom(false);
+      const sibs = parent.children.filter(c => c.type === 'file'), i = sibs.indexOf(n);
+      $('rd-folder').textContent = folder + '  ·  ' + sibs.length + (sibs.length === 1 ? ' archivo' : ' archivos');
+      $('rd-list').innerHTML = sibs.map(f => `<li><a href="${url(f.path)}" data-view="${esc(f.path)}" data-sib="1" aria-current="${f === n}" class="flex items-center gap-3 rounded-xl p-2 hover:bg-white/[.06]">
+          ${f.thumb ? `<span class="h-12 w-12 shrink-0 overflow-hidden rounded-md bg-white"><img src="${f.thumb}" alt="" loading="lazy" class="h-full w-full object-cover object-top"></span>` : icon(f.ext)}
+          <span class="min-w-0 flex-1"><span class="block truncate text-[14px] text-fg">${esc(prettyName(f.name))}</span><span class="block text-[12px] text-dim">${f.pages ? f.pages + ' pág., ' : ''}${fmtSize(f.size)}</span></span></a></li>`).join('');
+      const cur = $('rd-list').querySelector('[aria-current=true]'); if (cur) cur.scrollIntoView({ block: 'nearest' });
+      $('rd-pos').textContent = `${i + 1} de ${sibs.length}`;
+      $('rd-prev').disabled = i <= 0; $('rd-next').disabled = i >= sibs.length - 1;
+      $('rd-prev').onclick = () => go(sibs[i - 1]); $('rd-next').onclick = () => go(sibs[i + 1]);
+      main.scrollTop = 0; main.innerHTML = `<div class="grid h-full place-items-center text-[15px] text-dim">Cargando…</div>`;
+      const src = url(n.path);
+      const run = ext === 'pdf' ? viewPdf(src, tok)
+        : ['png', 'jpg', 'jpeg', 'webp'].includes(ext) ? viewImage(src, tok, n.name)
+        : ext === 'zip' ? viewZip(src, tok, n)
+        : viewText(src, tok, ext);
+      run.catch(err => {
+        console.error(err);
+        if (tok === R.tok) main.innerHTML = `<div class="grid h-full place-items-center p-8 text-center"><div><p class="text-[17px] text-fg">No se pudo mostrar este archivo aquí.</p><p class="mt-2 text-[15px] text-dim">Revisa tu conexión o descárgalo con el botón de arriba.</p></div></div>`;
+      });
+    }
+    function go(f) { if (!f) return; history.replaceState(null, '', '#ver=' + encodeURIComponent(f.path)); showFile(f.path); }
+
+    // ---------- PDF con PDF.js: las páginas se dibujan a medida que aparecen ----------
+    async function viewPdf(src, tok, data) {
+      await loadScript(LIB.pdf);
+      pdfjsLib.GlobalWorkerOptions.workerSrc = LIB.pdfw;
+      const task = pdfjsLib.getDocument(data ? { data } : src);
+      R.cleanup.push(() => task.destroy());
+      const doc = await task.promise;
+      if (tok !== R.tok) return;
+      const target = data ? $('zip-preview') : main;
+      if (!target) return;
+      const first = await doc.getPage(1), vp1 = first.getViewport({ scale: 1 });
+      const wrap = document.createElement('div'); wrap.className = 'px-3 py-6 sm:px-8 sm:py-10';
+      const pages = [];
+      for (let p = 1; p <= doc.numPages; p++) {
+        const d = document.createElement('div'); d.className = 'rd-page'; d.dataset.p = p;
+        d.style.aspectRatio = vp1.width + ' / ' + vp1.height;
+        d.innerHTML = `<span class="pn">${p}</span>`;
+        wrap.appendChild(d); pages.push(d);
+      }
+      target.innerHTML = ''; target.appendChild(wrap);
+      if (!data) showZoom(true);
+      const scroller = target;
+      const baseW = () => Math.min(scroller.clientWidth - (innerWidth < 640 ? 24 : 64), vp1.width > vp1.height ? 1100 : 880);
+      const size = () => pages.forEach(d => { d.style.width = Math.round(baseW() * R.z) + 'px'; });
+      R.z = 1; $('rd-zv').textContent = '100 %'; size();
+      const done = new Map();
+      async function draw(d) {
+        const p = +d.dataset.p, w = d.clientWidth, key = Math.round(w);
+        if (!w || done.get(p) === key) return; done.set(p, key);
+        const page = await doc.getPage(p); if (tok !== R.tok) return;
+        const v0 = page.getViewport({ scale: 1 }), dpr = Math.min(devicePixelRatio || 1, 2);
+        const vp = page.getViewport({ scale: (w * dpr) / v0.width });
+        const c = document.createElement('canvas'); c.width = vp.width; c.height = vp.height;
+        await page.render({ canvasContext: c.getContext('2d'), viewport: vp }).promise;
+        if (tok !== R.tok) return;
+        const old = d.querySelector('canvas'); if (old) old.remove();
+        d.prepend(c);
+        if (HAS_GSAP && !REDUCE && !old) gsap.from(c, { opacity: 0, duration: .35 });
+      }
+      const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) draw(e.target); }), { root: scroller, rootMargin: '800px 0px' });
+      pages.forEach(d => io.observe(d));
+      const counter = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting && !data) $('rd-pages').textContent = `Página ${e.target.dataset.p} de ${doc.numPages}`; }), { root: scroller, threshold: .5 });
+      pages.forEach(d => counter.observe(d));
+      if (!data) $('rd-pages').textContent = `Página 1 de ${doc.numPages}`;
+      const redraw = () => { size(); const top = scroller.getBoundingClientRect().top; pages.forEach(d => { const r = d.getBoundingClientRect(); if (r.bottom > top - 800 && r.top < innerHeight + 800) draw(d); }); };
+      const onZoom = e => {
+        const b = e.target.closest('[data-zoom]'); if (!b) return;
+        R.z = Math.min(2.5, Math.max(.5, +(R.z + b.dataset.zoom * .25).toFixed(2)));
+        $('rd-zv').textContent = Math.round(R.z * 100) + ' %'; redraw();
+      };
+      if (!data) zoomBox.addEventListener('click', onZoom);
+      let rt; const ro = new ResizeObserver(() => { clearTimeout(rt); rt = setTimeout(redraw, 120); }); ro.observe(scroller);
+      R.cleanup.push(() => { io.disconnect(); counter.disconnect(); ro.disconnect(); zoomBox.removeEventListener('click', onZoom); });
+    }
+
+    // ---------- Imagen ----------
+    async function viewImage(src, tok, alt) {
+      if (tok !== R.tok) return;
+      main.innerHTML = `<div class="grid min-h-full place-items-center p-4 sm:p-10"><img src="${src}" alt="${esc(alt)}" class="max-h-[80vh] w-auto max-w-full rounded-xl bg-white shadow-2xl"></div>`;
+      if (HAS_GSAP && !REDUCE) gsap.from(main.querySelector('img'), { opacity: 0, y: 16, duration: .4 });
+    }
+
+    // ---------- Texto: código, markdown, CSV, JSON ----------
+    const PY_RE = /(#.*$)|(&quot;(?:(?!&quot;).)*&quot;|'[^'\n]*')|\b(def|class|import|from|return|for|in|if|elif|else|with|as|try|except|finally|while|not|and|or|is|None|True|False|lambda|yield|raise|pass|break|continue|global)\b|\b(\d+(?:\.\d+)?)\b/gm;
+    const TEX_RE = /(%.*$)|(\\[a-zA-Z@]+)|(\{[^{}\n]*\})/gm;
+    function highlight(text, ext) {
+      const e = esc(text);
+      if (ext === 'py') return e.replace(PY_RE, (m, c, s, k, d) => c ? `<span class="tok-c">${c}</span>` : s ? `<span class="tok-s">${s}</span>` : k ? `<span class="tok-k">${k}</span>` : `<span class="tok-n">${d}</span>`);
+      if (ext === 'tex') return e.replace(TEX_RE, (m, c, cmd, br) => c ? `<span class="tok-c">${c}</span>` : cmd ? `<span class="tok-k">${cmd}</span>` : `<span class="tok-s">${br}</span>`);
+      return e;
+    }
+    const codeBlock = (text, ext) => `<div class="mx-auto max-w-[1100px] p-3 sm:p-8"><div class="rd-code rounded-2xl border border-white/10 bg-[#0b0b0c] p-4 font-mono text-[12.5px] leading-[1.7] text-[#d1d1d6] sm:p-6 sm:text-[13px]">${text.replace(/\r/g, '').split('\n').map(l => `<div>${highlight(l, ext) || ' '}</div>`).join('')}</div></div>`;
+    function md(text) {
+      const lines = text.replace(/\r/g, '').split('\n'); let out = '', list = false, code = false, buf = [];
+      const inline = s => esc(s).replace(/`([^`]+)`/g, '<code>$1</code>').replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>').replace(/(https?:\/\/[^\s<]+)/g, '<a href="$1" target="_blank" rel="noopener">$1</a>');
+      for (const l of lines) {
+        if (l.startsWith('```')) { if (code) { out += `<pre><code>${esc(buf.join('\n'))}</code></pre>`; buf = []; } code = !code; continue; }
+        if (code) { buf.push(l); continue; }
+        if (/^\s*[-*] /.test(l)) { if (!list) { out += '<ul>'; list = true; } out += `<li>${inline(l.replace(/^\s*[-*] /, ''))}</li>`; continue; }
+        if (list) { out += '</ul>'; list = false; }
+        const h = l.match(/^(#{1,3}) (.*)/);
+        if (h) out += `<h${h[1].length}>${inline(h[2])}</h${h[1].length}>`;
+        else if (l.trim()) out += `<p>${inline(l)}</p>`;
+      }
+      if (list) out += '</ul>';
+      return `<div class="rd-md mx-auto max-w-[760px] px-5 py-10 sm:py-14">${out}</div>`;
+    }
+    function csvTable(text) {
+      const rows = []; let row = [], cell = '', q = false;
+      for (let i = 0; i < text.length; i++) {
+        const ch = text[i];
+        if (q) { if (ch === '"' && text[i + 1] === '"') { cell += '"'; i++; } else if (ch === '"') q = false; else cell += ch; }
+        else if (ch === '"') q = true; else if (ch === ',') { row.push(cell); cell = ''; }
+        else if (ch === '\n') { row.push(cell.replace(/\r$/, '')); rows.push(row); row = []; cell = ''; } else cell += ch;
+      }
+      if (cell || row.length) { row.push(cell); rows.push(row); }
+      const [head, ...body] = rows.filter(r => r.some(c => c !== ''));
+      const fmt = c => /^-?\d+\.\d+$/.test(c) ? c.replace('.', ',') : c;
+      return `<div class="p-3 sm:p-8"><p class="mb-3 text-[13px] text-dim">${body.length} filas, ${head.length} columnas</p><div class="overflow-auto rounded-2xl border border-white/10 bg-[#0b0b0c]" style="max-height:calc(100vh - 220px)"><table class="rd-table w-full text-[13px]"><thead><tr>${head.map(h => `<th>${esc(h || '')}</th>`).join('')}</tr></thead><tbody>${body.map(r => `<tr>${r.map(c => `<td>${esc(fmt(c))}</td>`).join('')}</tr>`).join('')}</tbody></table></div></div>`;
+    }
+    async function viewText(src, tok, ext) {
+      const res = await fetch(src); if (!res.ok) throw new Error('HTTP ' + res.status);
+      let text = await res.text(); if (tok !== R.tok) return;
+      let cut = '';
+      if (text.length > 250000) { text = text.slice(0, 250000); cut = `<p class="mx-auto max-w-[1100px] px-8 pb-10 text-[13px] text-dim">Vista recortada. Descarga el archivo para verlo completo.</p>`; }
+      if (ext === 'md') main.innerHTML = md(text);
+      else if (ext === 'csv') main.innerHTML = csvTable(text);
+      else if (ext === 'json') { try { text = JSON.stringify(JSON.parse(text), null, 2); } catch (e) {} main.innerHTML = codeBlock(text, 'json') + cut; }
+      else main.innerHTML = codeBlock(text, ext) + cut;
+      if (HAS_GSAP && !REDUCE) gsap.from(main.firstElementChild, { opacity: 0, y: 14, duration: .4 });
+    }
+
+    // ---------- ZIP: ver el contenido sin descargar ----------
+    async function viewZip(src, tok, n, buffer, trail = []) {
+      await loadScript(LIB.zip);
+      const data = buffer || await (await fetch(src)).arrayBuffer();
+      if (tok !== R.tok) return;
+      const zip = await JSZip.loadAsync(data, { decodeFileName: b => { try { return new TextDecoder('utf-8', { fatal: true }).decode(b); } catch (e) { return new TextDecoder('windows-1252').decode(b); } } });
+      const entries = Object.values(zip.files).filter(f => !f.dir).sort((a, b) => a.name.localeCompare(b.name));
+      if (entries.length === 1 && extOf(entries[0].name) === 'zip') return viewZip(src, tok, n, await entries[0].async('arraybuffer'), [...trail, entries[0].name.split('/').pop()]);
+      const crumbs = [prettyName(n.name), ...trail].map(esc).join(' <span class="text-dim">›</span> ');
+      main.innerHTML = `<div class="flex h-full flex-col lg:flex-row">
+        <div class="max-h-[34vh] shrink-0 overflow-auto border-b border-white/10 p-3 lg:max-h-none lg:w-[320px] lg:border-b-0 lg:border-r">
+          <p class="px-2 pb-1 text-[12px] text-dim">${crumbs}</p>
+          <p class="px-2 pb-3 text-[13px] text-fg">${entries.length} archivos dentro del ZIP</p>
+          <ul id="zip-list" class="space-y-1">${entries.map((f, i) => `<li><button type="button" data-i="${i}" class="flex w-full items-center gap-3 rounded-xl p-2 text-left hover:bg-white/[.06]">${icon(extOf(f.name))}<span class="min-w-0 flex-1 truncate text-[14px]">${esc(f.name.split('/').pop())}</span></button></li>`).join('')}</ul>
+        </div>
+        <div id="zip-preview" class="min-h-0 min-w-0 flex-1 overflow-auto"></div></div>`;
+      if (HAS_GSAP && !REDUCE) gsap.from(main.firstElementChild, { opacity: 0, y: 14, duration: .4 });
+      const list = $('zip-list'), pv = $('zip-preview');
+      async function preview(i) {
+        const f = entries[i], e = extOf(f.name);
+        list.querySelectorAll('button').forEach(b => { b.style.background = +b.dataset.i === i ? 'rgba(76,147,232,.18)' : ''; });
+        pv.innerHTML = `<div class="grid h-full place-items-center text-dim">Cargando…</div>`;
+        if (['png', 'jpg', 'jpeg', 'webp'].includes(e)) {
+          const u = URL.createObjectURL(await f.async('blob')); R.cleanup.push(() => URL.revokeObjectURL(u));
+          pv.innerHTML = `<div class="grid min-h-full place-items-center p-6"><img src="${u}" alt="${esc(f.name)}" class="max-h-[70vh] max-w-full rounded-xl bg-white"></div>`;
+        } else if (e === 'pdf') {
+          await viewPdf(null, tok, await f.async('uint8array'));
+        } else if (e === 'zip') {
+          pv.innerHTML = `<div class="grid h-full place-items-center p-8 text-center"><div><p class="text-[17px]">Este ZIP contiene otro ZIP.</p><button type="button" id="zip-in" class="mt-4 rounded-full bg-[#0071e3] px-5 py-2.5 text-[15px] font-medium text-white">Abrir ${esc(f.name.split('/').pop())}</button></div></div>`;
+          $('zip-in').onclick = async () => viewZip(src, tok, n, await f.async('arraybuffer'), [...trail, f.name.split('/').pop()]);
+        } else {
+          pv.innerHTML = codeBlock((await f.async('string')).slice(0, 250000), e);
+        }
+      }
+      list.addEventListener('click', ev => { const b = ev.target.closest('[data-i]'); if (b) preview(+b.dataset.i); });
+      if (entries.length) preview(Math.max(0, entries.findIndex(f => /\.tex$/i.test(f.name))));
+    }
+
+    // Clic normal en cualquier enlace con data-view: abre el lector.
+    // Ctrl/Cmd + clic sigue abriendo el archivo en otra pestaña.
+    document.addEventListener('click', e => {
+      const a = e.target.closest('a[data-view]');
+      if (!a || e.ctrlKey || e.metaKey || e.shiftKey || e.button !== 0) return;
+      e.preventDefault();
+      if (a.dataset.sib && R.open) { const f = NODE.get(a.dataset.view); if (f) go(f.n); }
+      else openViewer(a.dataset.view, a);
+    });
+    document.querySelectorAll('[data-fig]').forEach(b => {
+      const hit = [...NODE.keys()].find(p => p.endsWith('/' + b.dataset.fig + '.png'));
+      b.onclick = () => hit && openViewer(hit, b);
+    });
+    $('rd-close').addEventListener('click', closeViewer);
+    document.addEventListener('keydown', e => {
+      if (!R.open) return;
+      if (e.key === 'Escape') { e.preventDefault(); closeViewer(); return; }
+      const inZip = !!main.querySelector('#zip-list');
+      if (e.key === 'ArrowRight' && !inZip && !$('rd-next').disabled) $('rd-next').click();
+      if (e.key === 'ArrowLeft' && !inZip && !$('rd-prev').disabled) $('rd-prev').click();
+      if (e.key === 'Tab') {   // mantener el foco dentro del lector
+        const f = [...rd.querySelectorAll('button:not([disabled]),a[href],[tabindex="0"]')].filter(x => x.offsetParent);
+        if (!f.length) return; const a = f[0], z = f[f.length - 1];
+        if (e.shiftKey && document.activeElement === a) { e.preventDefault(); z.focus(); }
+        else if (!e.shiftKey && document.activeElement === z) { e.preventDefault(); a.focus(); }
+      }
+    });
+    if (/^#ver=/.test(location.hash)) { R.pushed = false; route(); }
+
+    /* =====================================================
+       ANIMACIONES DE SCROLL
+       ===================================================== */
+    if (!HAS_GSAP) return;
+    const mm = gsap.matchMedia();
+    mm.add({ ok: '(prefers-reduced-motion: no-preference)', small: '(max-width: 767px)' }, ctx => {
+      const { ok, small } = ctx.conditions;
+      if (!ok) return;
+      const shift = small ? 36 : 80, ease = 'power3.out';
+
+      // Hero
+      gsap.from('#big-word-wrap', { opacity: 0, scale: 1.08, duration: 1.6, ease: 'power2.out' });
+      gsap.from('.hero-in', { opacity: 0, y: 28, duration: 1.1, stagger: .12, ease, delay: .5 });
+      gsap.fromTo('#big-word', { yPercent: 0, opacity: 1 }, { yPercent: 22, opacity: .35, ease: 'none', immediateRender: false, scrollTrigger: { trigger: '#inicio', start: 'top top', end: 'bottom top', scrub: true } });
+
+      // Círculos
+      gsap.set('#orbs li', { opacity: 0, y: 24, scale: .9 });
+      ScrollTrigger.batch('#orbs li', { start: 'top 95%', once: true, onEnter: b => gsap.to(b, { opacity: 1, y: 0, scale: 1, duration: .7, ease: 'back.out(1.6)', stagger: .09 }) });
+      const spark = document.getElementById('orb-spark'), sl = spark.getTotalLength();
+      gsap.fromTo(spark, { strokeDasharray: sl, strokeDashoffset: sl }, { strokeDashoffset: 0, duration: 2.4, ease: 'power1.inOut', repeat: -1, repeatDelay: 2.5, yoyo: true });
+
+      // La U: se dibuja al ritmo del scroll
+      const len = line.getTotalLength();
+      gsap.fromTo(line, { strokeDasharray: len, strokeDashoffset: len }, { strokeDashoffset: 0, ease: 'none', scrollTrigger: { trigger: '#curve', start: 'top 85%', end: 'bottom 45%', scrub: .8 } });
+      gsap.from('#curve-fill', { opacity: 0, scrollTrigger: { trigger: '#curve', start: 'center 60%', end: 'bottom 45%', scrub: true } });
+
+      // Textos desde los costados
+      const slide = (sel, x) => gsap.utils.toArray(sel).forEach(e => gsap.from(e, { x, opacity: 0, duration: 1, ease, scrollTrigger: { trigger: e, start: 'top 86%', once: true } }));
+      slide('.from-left', -shift); slide('.from-right', shift);
+      gsap.utils.toArray('.reveal-up').forEach(e => gsap.from(e, { y: 40, opacity: 0, duration: 1, ease, scrollTrigger: { trigger: e, start: 'top 88%', once: true } }));
+
+      // Parallax: los gráficos flotan a otra velocidad que la página
+      gsap.utils.toArray('.par-chart').forEach((e, i) => gsap.fromTo(e, { y: small ? 14 : 34, rotate: small ? 0 : (i % 2 ? .6 : -.6) }, { y: small ? -14 : -34, rotate: 0, ease: 'none', scrollTrigger: { trigger: e, start: 'top bottom', end: 'bottom top', scrub: .6 } }));
+      gsap.utils.toArray('.thumb-par').forEach(e => gsap.fromTo(e, { yPercent: 8 }, { yPercent: -10, ease: 'none', scrollTrigger: { trigger: e.parentElement, start: 'top bottom', end: 'bottom top', scrub: .6 } }));
+      gsap.fromTo('.prof-a', { y: small ? 30 : 80 }, { y: small ? -30 : -80, ease: 'none', scrollTrigger: { trigger: '#profesor', start: 'top bottom', end: 'bottom top', scrub: .6 } });
+      gsap.fromTo('.prof-b', { y: small ? 70 : 180, rotate: 4 }, { y: small ? -50 : -120, rotate: -2, ease: 'none', scrollTrigger: { trigger: '#profesor', start: 'top bottom', end: 'bottom top', scrub: .6 } });
+
+      // Tarjetas en cascada
+      const sel = '.feat, .step, .stat, .tpl, .pz, .fold, .keys li';
+      gsap.set(sel, { opacity: 0, y: 36 });
+      ScrollTrigger.batch(sel, { start: 'top 94%', once: true, onEnter: b => gsap.to(b, { opacity: 1, y: 0, duration: .8, ease, stagger: .06, overwrite: true }) });
+
+      // Contadores
+      gsap.utils.toArray('.count').forEach(e => {
+        const to = parseFloat(e.dataset.to), dec = +(e.dataset.dec || 0), o = { v: 0 };
+        gsap.to(o, { v: to, duration: 1.4, ease: 'power2.out', scrollTrigger: { trigger: e, start: 'top 90%', once: true }, onUpdate: () => { e.textContent = o.v.toFixed(dec).replace('.', ','); } });
+      });
+
+      // Código LaTeX que se escribe solo
+      const texLines = [...texEl.children];
+      gsap.set(texLines, { opacity: 0, x: -8 });
+      ScrollTrigger.create({ trigger: texEl, start: 'top 80%', once: true, onEnter: () => {
+        texEl.lastElementChild.classList.add('caret');
+        gsap.to(texLines, { opacity: 1, x: 0, duration: .25, stagger: .22, ease: 'power1.out' });
+      } });
+
+      // Terminal que reproduce el log en bucle, como un video
+      let tTimer = null, tI = 0;
+      const tick = () => {
+        if (tI === 0) term.innerHTML = '';
+        term.insertAdjacentHTML('beforeend', termLine(LOG[tI]));
+        const last = term.lastElementChild; gsap.from(last, { opacity: 0, x: -6, duration: .3 });
+        term.querySelectorAll('.caret').forEach(c => c.classList.remove('caret')); last.classList.add('caret');
+        tI = (tI + 1) % LOG.length;
+        tTimer = setTimeout(tick, tI === 0 ? 3500 : (LOG[tI][0] === 'h' ? 1100 : 520));
+      };
+      ScrollTrigger.create({ trigger: term, start: 'top 85%', end: 'bottom top',
+        onToggle: s => { if (s.isActive && !tTimer) { tick(); } else if (!s.isActive) { clearTimeout(tTimer); tTimer = null; } } });
+      return () => { clearTimeout(tTimer); };
+    });
+    window.addEventListener('load', () => ScrollTrigger.refresh());
+  })();
+  </script>
+
+</body>
+</html>
